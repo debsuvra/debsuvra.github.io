@@ -33,7 +33,12 @@ theme: minima
 plugins:
   - jekyll-feed
 
-incremental: true
+# Match the existing GitHub Pages post dates and permalinks on every machine.
+timezone: Etc/UTC
+
+sass:
+  sourcemap: development
+  style: compressed
 
 markdown: kramdown
 
