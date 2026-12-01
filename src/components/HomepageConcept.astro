@@ -1,0 +1,75 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Instrument from './Instrument';
+import TwoInstruments from './TwoInstruments.astro';
+import { branches, concepts } from '../config/site';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/concepts.css';
+
+export const getStaticPaths = (() => concepts.map((concept) => ({
+  params: { concept: concept.id },
+  props: { concept },
+}))) satisfies GetStaticPaths;
+
+const { concept } = Astro.props;
+---
+
+<SiteLayout title={concept.name} prototype>
+  <nav class="concept-switch shell" aria-label="Homepage concepts">
+    {concepts.map((item) => (
+      <a href={`/concepts/${item.id}/`} aria-current={item.id === concept.id ? 'page' : undefined}>{item.name}</a>
+    ))}
+  </nav>
+
+  {concept.id === 'two-instruments' && <TwoInstruments prototype />}
+
+  {concept.id === 'field-notes' && (
+    <div class="shell field-notes">
+      <header class="field-notes__masthead">
+        <p class="eyebrow">An open publication</p>
+        <h1>Field <em>Notes</em></h1>
+        <p>Experiments to think with.<br />Software to build on.</p>
+      </header>
+      <div class="field-notes__contents">
+        <a href="#science" class="science"><strong>Science</strong><span>Experiments, notebooks &amp; foundations</span></a>
+        <a href="#engineering" class="engineering"><strong>Engineering</strong><span>Projects, articles &amp; benchmarks</span></a>
+      </div>
+      <section id="science" class="field-notes__story science">
+        <div class="field-notes__text">
+          <p class="eyebrow">Science</p>
+          <h2>Two modes, one string</h2>
+          <p>Look at what a sum of two standing waves does between fixed endpoints. Each harmonic has its own spatial pattern and frequency.</p>
+        </div>
+        <Instrument initialMode="waves" client:visible />
+      </section>
+      <section id="engineering" class="field-notes__story engineering">
+        <div class="field-notes__text">
+          <p class="eyebrow">Engineering</p>
+          <h2>What can run in parallel?</h2>
+          <p>Follow five tasks on two workers. When the paths converge, the last task has to wait for both branches to finish.</p>
+        </div>
+        <Instrument initialMode="scheduler" client:visible />
+      </section>
+    </div>
+  )}
+
+  {concept.id === 'shared-workbench' && (
+    <div class="shell workbench">
+      <header class="workbench__lead">
+        <p class="eyebrow">An open computational workbench</p>
+        <h1>See the model.<br />Follow the computation.</h1>
+      </header>
+      <div class="workbench__station">
+        <Instrument initialMode="waves" selectable client:load />
+        <div class="workbench__directory">
+          <section class="science" id="science">
+            <h2>Science</h2><p>{branches.science.description}</p>
+          </section>
+          <section class="engineering" id="engineering">
+            <h2>Engineering</h2><p>{branches.engineering.description}</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  )}
+</SiteLayout>

@@ -1,0 +1,19 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { site } from '../config/site';
+import '../styles/editorial.css';
+---
+
+<SiteLayout title="About" description="The purpose of Lab & Forge, an open science and open-source engineering site.">
+  <div class="shell editorial">
+    <header class="editorial__head">
+      <h1>About {site.name}</h1>
+      <p>An open site for understanding physical ideas and sharing how software is built.</p>
+    </header>
+    <div class="editorial__content editorial__prose">
+      <p><a href="/science/">Science</a> uses computation to make physical and mathematical models explorable. The goal is to show how a model is defined, how it is computed and where its assumptions matter.</p>
+      <p><a href="/engineering/">Engineering</a> documents public software from the point of view of someone who wants to use it, build it or understand its design. Project repositories are the source for code, releases and issues.</p>
+      <p>Both branches aim to give readers enough detail to reproduce a result or follow an implementation.</p>
+    </div>
+  </div>
+</SiteLayout>

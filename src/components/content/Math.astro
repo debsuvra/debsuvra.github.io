@@ -1,0 +1,23 @@
+---
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+
+interface Props {
+  tex: string;
+  display?: boolean;
+}
+
+const { tex, display = false } = Astro.props;
+const html = katex.renderToString(tex, {
+  displayMode: display,
+  output: 'htmlAndMathml',
+  trust: false,
+  strict: 'error',
+  maxExpand: 100,
+  maxSize: 20,
+});
+---
+
+{display
+  ? <div class="math-display" tabindex="0" role="region" aria-label="Equation"><Fragment set:html={html} /></div>
+  : <Fragment set:html={html} />}

@@ -1,0 +1,59 @@
+---
+title: TensorFlow Windows GPU MatMul on RTX 5090
+summary: Source-reported timings and throughput for a portable release wheel and an optimized workstation build on native Windows.
+tags: [Benchmark, CUDA, TensorFlow, MatMul]
+publishedAt: '2026-12-01'
+draft: false
+project: tensorflow-windows-gpu
+provenance: source-reported
+setup: GeForce RTX 5090, Windows 11 x64, CPython 3.13, CUDA 13.5 runtime, cuDNN 9.28.1.
+metrics: [Elapsed milliseconds per call, TFLOPS using the conventional dense MatMul operation count]
+source: https://github.com/debsuvra/tensorflow-windows-gpu/blob/a4b76117e50f45945267a6bc1335f1e1a3588a24/README.md#verified-native-windows-gpu-execution
+artifacts:
+  - title: Workstation benchmark screenshot
+    url: https://github.com/debsuvra/tensorflow-windows-gpu/blob/a4b76117e50f45945267a6bc1335f1e1a3588a24/docs/assets/gpu-benchmark.png
+references:
+  - title: Pinned README measurement table
+    url: https://github.com/debsuvra/tensorflow-windows-gpu/blob/a4b76117e50f45945267a6bc1335f1e1a3588a24/README.md#verified-native-windows-gpu-execution
+  - title: Pinned timing script and workstation build guide
+    url: https://github.com/debsuvra/tensorflow-windows-gpu/blob/a4b76117e50f45945267a6bc1335f1e1a3588a24/WINDOWS_CUDA_BUILD.md
+  - title: Release notes and portable wheel assets
+    url: https://github.com/debsuvra/tensorflow-windows-gpu/releases/tag/v2.22.0-rc1-win-cuda13
+---
+
+import Math from '../../components/content/Math.astro';
+import TableFrame from '../../components/content/TableFrame.astro';
+
+## Reported results
+
+The fork published these measurements for square matrices of side length 8192. The `float32` input row is identified as TF32 by the project. The timing example does not record the TF32 setting explicitly. Throughput is calculated from measured elapsed time. The table contains no hardware specification peaks.
+
+<TableFrame label="Measured MatMul latency and throughput">
+
+| Precision | Portable wheel | Workstation build |
+| --- | --- | --- |
+| `float32` (TF32) | 9.44 ms · **116.5 TFLOPS** | 9.38 ms · **117.2 TFLOPS** |
+| `float16` | 4.79 ms · **229.4 TFLOPS** | 4.74 ms · **231.9 TFLOPS** |
+| `bfloat16` | 4.79 ms · **229.5 TFLOPS** | 4.71 ms · **233.4 TFLOPS** |
+
+</TableFrame>
+
+## Test configuration
+
+The README identifies **an RTX 5090**, **Windows 11 x64**, **Python 3.13**, **CUDA 13.5 runtime** and **cuDNN 9.28.1** for the paired measurements. Both builds are based on TensorFlow 2.22.0-rc1. The portable profile targets x86-64-v3 and embeds six GPU architecture targets. Its build SDK used CUDA 13.0.0 and cuDNN 9.12.0. The workstation build used the `znver5` host target and `compute_120` GPU target.
+
+The build guide lists a Ryzen 9 9950X with 128 GB DDR5, RTX 5090 32 GB, NVIDIA driver 621.14, CPython 3.13.15, CUDA Toolkit 13.5.0 and cuDNN 9.28.1.4 for its reference workstation. It does not provide a separate driver or host inventory for the portable row.
+
+## Timing procedure
+
+The published example allocates two random input matrices on the GPU before timing. For each dtype, it runs five warm-up multiplications and reads one result element to synchronize. It then times 20 eager `tf.matmul` calls using `time.perf_counter()`, reads one element from the last output to synchronize again, and divides elapsed time by 20.
+
+<Math tex={String.raw`\mathrm{TFLOPS}=\frac{2N^3}{10^{12}\, t_{\mathrm{call}}}\qquad(N=8192)`} display />
+
+Here <Math tex={String.raw`t_{\mathrm{call}}`} /> is in seconds. The conventional dense operation count is <Math tex={String.raw`2N^3`} />. The reported times are rounded to two decimals, so recalculating throughput from the rounded cells can differ slightly.
+
+## Scope and reproducibility
+
+These are source-reported measurements of one square matrix size on a single GPU. The published example measures eager TensorFlow MatMul; performance for XLA, training or other models needs separate measurements. The public material gives the example script and summary results; it does not include raw timings, trial variation or a separate execution record linking each table row to the exact script run. Lab & Forge has not rerun the benchmarks.
+
+Start from the [pinned timing script](https://github.com/debsuvra/tensorflow-windows-gpu/blob/a4b76117e50f45945267a6bc1335f1e1a3588a24/WINDOWS_CUDA_BUILD.md#L450-L465) and the [portable release assets](https://github.com/debsuvra/tensorflow-windows-gpu/releases/tag/v2.22.0-rc1-win-cuda13). Record the wheel, driver, runtime and precision mode alongside any rerun. The fork also provides a [workstation screenshot](https://github.com/debsuvra/tensorflow-windows-gpu/blob/a4b76117e50f45945267a6bc1335f1e1a3588a24/docs/assets/gpu-benchmark.png) with GPU telemetry.

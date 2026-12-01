@@ -1,0 +1,69 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { branches, sections, type Branch } from '../config/site';
+import { getPublishedEntries, hrefFor } from '../lib/published';
+import { branchFor } from '../lib/content-model';
+import EntryLayout from '../layouts/EntryLayout.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/editorial.css';
+
+export const getStaticPaths = (async () => {
+  const ids = Object.keys(branches) as Branch[];
+  const indexes = ids.flatMap((branch) => [
+    { params: { section: branch }, props: { branch, category: null, entry: null } },
+    ...sections[branch].map((category) => ({
+      params: { section: `${branch}/${category.slug}` },
+      props: { branch, category, entry: null },
+    })),
+  ]);
+  const articles = (await getPublishedEntries()).map((entry) => ({
+    params: { section: hrefFor(entry).slice(1, -1) },
+    props: { branch: branchFor(entry.collection), category: null, entry },
+  }));
+  return [...indexes, ...articles];
+}) satisfies GetStaticPaths;
+
+const { branch, category, entry } = Astro.props;
+const content = branches[branch];
+const categoryTitle = category?.title ?? content.name;
+const entries = entry ? [] : (await getPublishedEntries()).filter(({ collection }) =>
+  category ? collection === category.slug : branchFor(collection) === branch
+);
+---
+
+{entry ? <EntryLayout entry={entry} /> : (
+<SiteLayout title={categoryTitle} description={category?.summary ?? content.description} branch={branch}>
+  <div class:list={['shell', 'editorial', branch]}>
+    {category && <nav aria-label="Breadcrumb" class="editorial__crumb"><a href={`/${branch}/`}>{content.name}</a></nav>}
+    <header class="editorial__head">
+      <h1>{categoryTitle}</h1>
+      <p>{category?.summary ?? content.description}</p>
+    </header>
+
+    {!category && (
+      <ul class="editorial__index" aria-label={`${content.name} sections`}>
+        {sections[branch].map((section) => (
+          <li>
+            <a href={`/${branch}/${section.slug}/`}>{section.title}</a>
+            <p>{section.summary}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+    {entries.length > 0 && (
+      <section class="editorial__content" aria-label={category ? 'Published entries' : 'Latest entries'}>
+        {!category && <h2 class="editorial__subhead">Latest</h2>}
+        <ul class="editorial__index">
+          {(category ? entries : entries.slice(0, 3)).map((item) => (
+            <li>
+              <a href={hrefFor(item)}>{item.data.title}</a>
+              <p>{item.data.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {category && entries.length === 0 && <p class="editorial__content">No entries published yet.</p>}
+  </div>
+</SiteLayout>
+)}

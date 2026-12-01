@@ -1,0 +1,127 @@
+.concept-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+  align-items: center;
+  border-bottom: 1px solid var(--theme-rule);
+}
+.concept-switch a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--theme-muted);
+  border-bottom: 2px solid transparent;
+}
+.concept-switch a[aria-current] {
+  color: var(--theme-text);
+  border-color: var(--theme-science);
+  font-weight: 650;
+}
+
+.field-notes { max-width: 70rem; padding-block: clamp(2.7rem, 6vw, 5rem) 4rem; }
+.field-notes__masthead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1.25rem;
+  align-items: end;
+  margin-bottom: 2.5rem;
+}
+.field-notes__masthead > .eyebrow { grid-column: 1 / -1; margin-bottom: 0.75rem; }
+.field-notes__masthead h1 {
+  font: 400 clamp(4.65rem, 15vw, 13rem)/0.77 var(--font-display);
+  letter-spacing: -0.05em;
+}
+.field-notes__masthead h1 em { color: var(--theme-science); }
+.field-notes__masthead p:last-child {
+  color: var(--theme-muted);
+  font-size: clamp(1rem, 2.3vw, 1.35rem);
+  line-height: 1.35;
+  padding-bottom: 0.15rem;
+}
+.field-notes__contents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--theme-rule);
+}
+.field-notes__contents a {
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  padding: 1rem 1rem 1rem 0;
+}
+.field-notes__contents a + a { padding-left: 1.25rem; border-left: 1px solid var(--theme-rule); }
+.field-notes__contents strong { color: var(--branch); font-size: clamp(1.05rem, 3vw, 1.65rem); font-weight: 600; letter-spacing: -0.04em; }
+.field-notes__contents span { color: var(--theme-muted); font-size: 0.875rem; }
+.field-notes__story {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: start;
+  gap: 2rem 3rem;
+  border-bottom: 1px solid var(--theme-rule);
+  padding-block: 2.4rem;
+}
+.field-notes__text .eyebrow { color: var(--branch); }
+.field-notes__text h2 {
+  font: 400 clamp(2.55rem, 5vw, 4.5rem)/0.96 var(--font-display);
+  margin-block: 0.7rem 0.85rem;
+}
+.field-notes__text p:last-child { color: var(--theme-muted); max-width: 35ch; }
+.field-notes .instrument__screen { height: clamp(14rem, 20vw, 17rem); }
+
+.workbench { padding-block: clamp(2.75rem, 6vw, 5rem) 4rem; }
+.workbench__lead h1 {
+  margin-top: 0.6rem;
+  font-size: clamp(2.8rem, 8vw, 7.3rem);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  word-spacing: 0.055em;
+  line-height: 0.94;
+}
+.workbench__station {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.3fr);
+  gap: 1.35rem clamp(1.5rem, 4vw, 3.75rem);
+  margin-top: 2.1rem;
+}
+.workbench .instrument__screen { height: clamp(17rem, 30vw, 29rem); }
+.instrument__selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding-bottom: 0.55rem;
+}
+.instrument__selector button {
+  padding-inline: 0.75rem;
+  border: 1px solid var(--theme-rule);
+  font-size: 0.9rem;
+}
+.instrument__selector button[aria-pressed="true"] {
+  color: var(--theme-text);
+  background: var(--theme-active);
+  border-color: var(--theme-science);
+  font-weight: 650;
+}
+.workbench__directory {
+  display: grid;
+  align-content: start;
+  gap: 1.7rem;
+  padding-top: 3.35rem;
+}
+.workbench__directory section { border-top: 2px solid var(--branch); padding-top: 0.8rem; }
+.workbench__directory h2 { color: var(--branch); font-size: 1.4rem; font-weight: 650; letter-spacing: -0.055em; }
+.workbench__directory p { color: var(--theme-muted); font-size: 0.94rem; margin-top: 0.45rem; }
+
+@media (max-width: 820px) {
+  .workbench__station { grid-template-columns: minmax(0, 1fr); }
+  .workbench__directory { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 0; }
+}
+
+@media (max-width: 620px) {
+  .field-notes__story { grid-template-columns: minmax(0, 1fr); }
+  .field-notes__masthead { grid-template-columns: minmax(0, 1fr); row-gap: 0.7rem; }
+  .field-notes__masthead p:last-child { margin-top: 0.6rem; }
+  .field-notes__story { gap: 1.1rem; }
+  .concept-switch { gap: 0 1rem; }
+}

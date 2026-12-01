@@ -1,0 +1,17 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/editorial.css';
+---
+
+<SiteLayout title="Page not found" noindex>
+  <div class="shell editorial">
+    <header class="editorial__head">
+      <h1>Page not found</h1>
+      <p>The address may be incorrect or the page may have been retired.</p>
+    </header>
+    <ul class="editorial__index" aria-label="Site sections">
+      <li><a href="/science/">Science</a></li>
+      <li><a href="/engineering/">Engineering</a></li>
+    </ul>
+  </div>
+</SiteLayout>

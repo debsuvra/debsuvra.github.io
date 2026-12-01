@@ -2,9 +2,9 @@ name: GitHub Pages
 
 on:
   pull_request:
-    branches: [master]
+    branches: [main]
   push:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -25,11 +25,21 @@ jobs:
         env:
           JEKYLL_ENV: production
         run: bundle exec jekyll build
+      - name: Verify the legacy publication
+        run: |
+          test -f _site/index.html
+          test -f _site/about/index.html
+          test -f _site/2022/12/26/testing-mathjax.html
+          test -f _site/feed.xml
+          test -f _site/404.html
+          for path in src public docs tests scripts dist package.json package-lock.json; do
+            test ! -e "_site/$path"
+          done
       - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/main'
 
   deploy:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:

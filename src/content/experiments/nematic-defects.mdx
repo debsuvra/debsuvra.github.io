@@ -1,0 +1,56 @@
+---
+title: Nematic Defects and Coarsening
+summary: Follow two half-strength defects as they meet, then watch a disordered planar nematic develop patches of alignment.
+tags: [Nematics, Topological defects, Coarsening, Finite differences]
+publishedAt: '2026-12-01'
+draft: false
+demo: nematic-defects
+source: https://github.com/debsuvra/debsuvra.github.io
+modelRevision: '1'
+solverRevision: '1'
+units: Dimensionless
+presets: [pair, disorder]
+seedPolicy: Nonzero unsigned 32-bit seed, xorshift32 with periodic 24 by 24 anchor grid
+references:
+  - title: Planar Landau–de Gennes reduction by Alama, Bronsard and Galvão-Sousa
+    url: https://arxiv.org/abs/1405.3024
+  - title: Passive relaxation and orientational correlations in active and passive nematics
+    url: https://link.aps.org/pdf/10.1103/PhysRevLett.127.197801#page=2
+---
+
+import Math from '../../components/content/Math.astro';
+import NematicExperiment from '../../components/scientific/NematicExperiment';
+
+## Explore the field
+
+A nematic is locally aligned along an axis. Reversing the axis leaves the local state unchanged. Around a half-strength defect, that axis turns by half a rotation along a small loop around the core. The director is well defined along the loop. At the core, the local degree of order can drop so the orientation can become undefined.
+
+Play the default pair and watch what happens to the two markers and the free energy. Then choose **Seeded disorder** and reset with the same seed to repeat a run. Compare the **mean local order** with **global alignment**. Two nearly aligned patches can have high local order while canceling each other in the spatial average.
+
+<NematicExperiment client:visible />
+
+## A field for headless directions
+
+The complex field <Math tex={String.raw`\psi=S\exp(2\mathrm{i}\theta)`} /> records the local order <Math tex="S" /> and director angle <Math tex={String.raw`\theta`} />. Doubling the angle makes the field unchanged when <Math tex={String.raw`\theta`} /> is shifted by <Math tex={String.raw`\pi`} />. A full turn of the complex phase around a closed loop therefore corresponds to a half-strength director defect.
+
+The dimensionless free energy penalizes spatial distortion and departures from the preferred bulk amplitude of one. The passive dynamics decrease this energy by gradient relaxation.
+
+<Math tex={String.raw`F[\psi]=\int\!\left[\tfrac12|\nabla\psi|^2+\tfrac14(1-|\psi|^2)^2\right]\,\mathrm{d}A`} display />
+
+<Math tex={String.raw`\partial_t\psi=\nabla^2\psi+(1-|\psi|^2)\psi`} display />
+
+The mean local order is the spatial average of <Math tex={String.raw`|\psi|`} />. The global alignment is the magnitude of the spatial average of <Math tex={String.raw`\psi`} />. A periodic grid means the opposite edges of the square touch.
+
+## Numerics and reproducibility
+
+The browser solver advances both components of the field with explicit Euler and the five-point periodic Laplacian on a 96 by 96 cell-centred grid. The square has side 48, the spacing is 0.5, and the timestep is 0.025. The speed control changes only the number of steps requested per wall-clock second. The timestep satisfies the sufficient update bound <Math tex={String.raw`\Delta t(4/h^2+2)\leq 1`} />, where <Math tex="h" /> is the grid spacing. The displayed discrete energy counts each nearest-neighbour edge once. Solver state uses double precision and the canvas receives single-precision copies.
+
+The default pair is centred on the horizontal axis. Its core amplitudes follow a product of tanh profiles and its phase is the difference of polar angles about the cores. An outer taper joins the texture smoothly to a constant aligned state. The disorder preset uses xorshift32 to choose phases on a 24 by 24 periodic anchor grid, assigns anchor magnitude 0.3 and interpolates the two components bilinearly to the solver grid. In the same browser environment, the same initial settings and step count reproduce the state. Returning to the article in the same tab restores the initial settings and starts a fresh paused run.
+
+The detector sums principal phase changes around each counterclockwise grid square and divides the result by <Math tex={String.raw`4\pi`} /> to recover the director charge. It reports a loop as unresolved when a corner has magnitude below a millionth or an edge lies within a millionth of a radian of the phase-wrap ambiguity. The marker positions are resolved only to a grid square.
+
+## Verification and limitations
+
+The solver tests check uniform equilibria, rotational symmetry, Fourier-mode spatial refinement and time refinement against a closed-form amplitude evolution. Separate checks test signed winding across both periodic seams, energy dissipation and replay for three seeds. Halving the grid spacing reduced the Fourier spatial error by factors of 3.99 and 4.00. Halving the timestep reduced the semi-discrete amplitude error by factors of 1.99 and 2.00. The default pair was first sampled with neither a marked nor an unresolved core at dimensionless time 4.50 on both 96 by 96 and 192 by 192 grids, with samples spaced by 0.25. See the [site source](https://github.com/debsuvra/debsuvra.github.io) for the implementation in `src/lib/nematic/` and the verification cases in `tests/numerical/`.
+
+The model includes orientational elasticity and passive relaxation with one elastic constant. It omits flow, activity, thermal forcing and material calibration. Grid resolution and the phase-wrap rule can affect counts when cores are close. These demonstrations describe this finite periodic model. They do not estimate a universal growth exponent or predict physical annihilation times for a material.

@@ -1,0 +1,116 @@
+---
+import { ClientRouter, fade } from 'astro:transitions';
+import { branches, personalSites, site, type Branch } from '../config/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  branch?: Branch;
+  prototype?: boolean;
+  noindex?: boolean;
+}
+
+const { title, description = site.description, branch, prototype = false, noindex = false } = Astro.props;
+const change = {
+  old: { name: 'page-fade-out', duration: '120ms' },
+  new: { name: `enter-${branch}`, duration: '220ms', easing: 'ease-out' },
+};
+const animation = branch ? { forwards: change, backwards: change } : fade({ duration: '150ms' });
+---
+
+<!doctype html>
+<html lang="en" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    {(prototype || noindex) && <meta name="robots" content="noindex, nofollow" />}
+    <title>{title ? `${title} · ${site.name}` : site.name}</title>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('labforge-theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+    <ClientRouter fallback="none" />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="site-header">
+      <div class="shell site-header__inner">
+        <a class="wordmark" href="/">
+          <span class="wordmark__symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          {site.name}
+        </a>
+        <nav aria-label="Primary" class="primary-nav">
+          {Object.entries(branches).map(([id, entry]) => (
+            <a href={prototype ? `#${id}` : `/${id}/`}
+              aria-current={branch === id ? Astro.url.pathname === `/${id}/` ? 'page' : 'location' : undefined}>
+              {entry.name}
+            </a>
+          ))}
+          <a href="/about/" aria-current={Astro.url.pathname === '/about/' ? 'page' : undefined}>About</a>
+        </nav>
+        <label class="theme-control" hidden>
+          <span class="sr-only">Theme</span>
+          <select id="site-theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </div>
+    </header>
+    <main id="main" tabindex="-1" transition:name="content" transition:animate={animation}>
+      <slot />
+    </main>
+    <footer class="site-footer shell">
+      <a href="/" class="footer-brand">{site.name}</a>
+      <nav aria-label="External links" class="footer-links">
+        <a href={site.github}>GitHub</a>
+        {personalSites.map(({ name, href }) => <a href={href}>{name}</a>)}
+      </nav>
+    </footer>
+    <script>
+      import { isThemePreference } from '../lib/theme';
+
+      let preference = document.documentElement.dataset.theme ?? 'system';
+      let swapped = false;
+
+      function applyTheme() {
+        if (preference === 'system') delete document.documentElement.dataset.theme;
+        else document.documentElement.dataset.theme = preference;
+      }
+
+      document.addEventListener('change', (event) => {
+        const selector = event.target;
+        if (!(selector instanceof HTMLSelectElement) || selector.id !== 'site-theme') return;
+        if (!isThemePreference(selector.value)) return;
+        preference = selector.value;
+        applyTheme();
+        try {
+          localStorage.setItem('labforge-theme', preference);
+        } catch {
+          // The theme still applies during this visit when storage is unavailable.
+        }
+      });
+
+      document.addEventListener('astro:after-swap', () => {
+        applyTheme();
+        swapped = true;
+      });
+
+      document.addEventListener('astro:page-load', () => {
+        const selector = document.querySelector<HTMLSelectElement>('#site-theme');
+        if (selector) {
+          selector.value = preference;
+          selector.closest('label')?.removeAttribute('hidden');
+        }
+        if (swapped && !location.hash) document.querySelector<HTMLElement>('main')?.focus({ preventScroll: true });
+        swapped = false;
+      });
+    </script>
+  </body>
+</html>

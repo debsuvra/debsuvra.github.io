@@ -1,0 +1,30 @@
+---
+title: Example notebook title
+summary: What the derivation and code show.
+tags: [Computing]
+publishedAt: '2026-12-01'
+draft: true
+reproducibility: Include source revision, environment, inputs and run instructions.
+source: https://github.com/debsuvra/debsuvra.github.io
+---
+
+import Math from '../../components/content/Math.astro';
+import ScientificFigure from '../../components/content/ScientificFigure.astro';
+
+## Derivation
+
+<Math tex={String.raw`x^2 + y^2 = r^2`} display />
+
+## Code
+
+```ts
+const radius = Math.hypot(3, 4);
+```
+
+<ScientificFigure caption="Describe the data, units, and the main pattern in the plot.">
+  <p>Replace this paragraph with a plot, image with alternative text, or interactive component.</p>
+</ScientificFigure>
+
+## Reproduce
+
+List the environment and commands. Link any data and note limitations.
