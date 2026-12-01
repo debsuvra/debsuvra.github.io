@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { drawFigure, type FigureMode } from '../lib/figures';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { displacement, drawFigure, scheduleEnd, tasks, type FigureMode } from '../lib/figures';
 
 const figureText = {
   waves: {
@@ -19,13 +19,50 @@ interface Props {
   selectable?: boolean;
 }
 
+const initialTime = { waves: 0.2, scheduler: 4.7 } as const;
+const wavePoints = Array.from({ length: 41 }, (_, index) => {
+  const position = index / 40;
+  return { x: 8.4 + 83.2 * position, y: 52 - 38 * displacement(position, initialTime.waves) };
+});
+const waveSilhouette = `polygon(${[
+  ...wavePoints.map(({ x, y }) => `${x.toFixed(2)}% ${(y - 0.5).toFixed(2)}%`),
+  ...wavePoints.toReversed().map(({ x, y }) => `${x.toFixed(2)}% ${(y + 0.5).toFixed(2)}%`),
+].join(',')})`;
+
+function StaticFigure({ mode }: { mode: FigureMode }) {
+  return mode === 'waves' ? (
+    <div className="instrument__still" aria-hidden="true">
+      <span className="instrument__wave" style={{ '--wave-silhouette': waveSilhouette } as CSSProperties} />
+    </div>
+  ) : (
+    <div className="instrument__still" aria-hidden="true">
+      {tasks.map(({ id, start, end, worker }) => (
+        <span key={id} className="instrument__task" style={{
+          left: `${10 + 80 * start / scheduleEnd}%`,
+          width: `calc(${80 * (end - start) / scheduleEnd}% - 3px)`,
+          top: worker === 0 ? '26.5%' : '59.5%',
+        }}>{id}</span>
+      ))}
+    </div>
+  );
+}
+
+function trackProbe(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const screen = event.currentTarget;
+  const bounds = screen.getBoundingClientRect();
+  const x = 100 * (event.clientX - bounds.left) / bounds.width;
+  screen.style.setProperty('--probe-position', `${x}%`);
+  screen.dataset.probing = '';
+}
+
 export default function Instrument({ initialMode, selectable = false }: Props) {
   const [mode, setMode] = useState(initialMode);
   const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [ready, setReady] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const time = useRef(initialMode === 'waves' ? 0.2 : 4.7);
+  const time = useRef(initialTime[initialMode]);
   const content = figureText[mode];
 
   useEffect(() => {
@@ -82,19 +119,25 @@ export default function Instrument({ initialMode, selectable = false }: Props) {
       syncLoop();
     });
     intersection.observe(element);
+    function stopBeforeSwap() {
+      visible = false;
+      syncLoop();
+    }
     document.addEventListener('visibilitychange', syncLoop);
+    document.addEventListener('astro:before-swap', stopBeforeSwap);
 
     return () => {
       cancelAnimationFrame(callback);
       resize.disconnect();
       intersection.disconnect();
       document.removeEventListener('visibilitychange', syncLoop);
+      document.removeEventListener('astro:before-swap', stopBeforeSwap);
     };
   }, [mode, playing, reduced]);
 
   function selectMode(nextMode: FigureMode) {
     if (nextMode === mode) return;
-    time.current = nextMode === 'waves' ? 0.2 : 4.7;
+    time.current = initialTime[nextMode];
     setPlaying(false);
     setMode(nextMode);
   }
@@ -107,13 +150,14 @@ export default function Instrument({ initialMode, selectable = false }: Props) {
           <button type="button" aria-pressed={mode === 'scheduler'} onClick={() => selectMode('scheduler')}>Task schedule</button>
         </div>
       )}
-      <div className="instrument__screen">
+      <div className="instrument__screen" onPointerMove={trackProbe}
+        onPointerLeave={(event) => { delete event.currentTarget.dataset.probing; }}>
         <div className="instrument__readout" aria-hidden="true">
           <span>{content.label}</span>
           <span>{content.stage}</span>
         </div>
         <canvas ref={canvas} className="instrument__plot" aria-hidden="true" />
-        {!ready && <p className="instrument__fallback" aria-hidden="true">{content.detail}</p>}
+        {!ready && <StaticFigure mode={mode} />}
         <div className="instrument__axes" aria-hidden="true">
           <span>{mode === 'waves' ? 'FIXED END' : 'START'}</span>
           <span>{mode === 'waves' ? 'POSITION ALONG STRING' : 'ELAPSED TIME'}</span>

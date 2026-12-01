@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Instrument from './Instrument';
+import TwoInstruments from './TwoInstruments.astro';
 import { branches, concepts } from '../config/site';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/concepts.css';
@@ -20,32 +21,7 @@ const { concept } = Astro.props;
     ))}
   </nav>
 
-  {concept.id === 'two-instruments' && (
-    <div class="shell paired">
-      <header class="paired__lead">
-        <p class="eyebrow">Open science &amp; open source</p>
-        <h1>How things work.<br /><em>How we build them.</em></h1>
-        <div class="paired__aside">
-          <p>A place to explore physical ideas through computation and share what it takes to build reliable software.</p>
-          <div class="branch-jumps"><a href="#science">Explore Science</a><a href="#engineering">Explore Engineering</a></div>
-        </div>
-      </header>
-      <div class="paired__figures">
-        <section id="science" class="science">
-          <div class="paired__label">
-            <h2>Science</h2><p>Computational experiments</p>
-          </div>
-          <Instrument initialMode="waves" client:visible />
-        </section>
-        <section id="engineering" class="engineering">
-          <div class="paired__label">
-            <h2>Engineering</h2><p>Software in practice</p>
-          </div>
-          <Instrument initialMode="scheduler" client:visible />
-        </section>
-      </div>
-    </div>
-  )}
+  {concept.id === 'two-instruments' && <TwoInstruments prototype />}
 
   {concept.id === 'field-notes' && (
     <div class="shell field-notes">

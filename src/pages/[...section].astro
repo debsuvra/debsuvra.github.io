@@ -1,0 +1,46 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { branches, sections, type Branch } from '../config/site';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/editorial.css';
+
+export const getStaticPaths = (() => {
+  const ids = Object.keys(branches) as Branch[];
+  return ids.flatMap((branch) => [
+    { params: { section: branch }, props: { branch, category: null } },
+    ...sections[branch].map((category) => ({
+      params: { section: `${branch}/${category.slug}` },
+      props: { branch, category },
+    })),
+  ]);
+}) satisfies GetStaticPaths;
+
+const { branch, category } = Astro.props;
+const content = branches[branch];
+const categoryTitle = category?.title ?? content.name;
+---
+
+<SiteLayout title={categoryTitle} description={category?.summary ?? content.description} branch={branch}>
+  <div class:list={['shell', 'editorial', branch]}>
+    {category && <nav aria-label="Breadcrumb" class="editorial__crumb"><a href={`/${branch}/`}>{content.name}</a></nav>}
+    <header class="editorial__head">
+      <h1>{categoryTitle}</h1>
+      <p>{category?.summary ?? content.description}</p>
+    </header>
+
+    {category ? (
+      <div class="editorial__content">
+        <p>No entries published yet.</p>
+      </div>
+    ) : (
+      <ul class="editorial__index" aria-label={`${content.name} sections`}>
+        {sections[branch].map((section) => (
+          <li>
+            <a href={`/${branch}/${section.slug}/`}>{section.title}</a>
+            <p>{section.summary}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</SiteLayout>

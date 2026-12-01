@@ -174,30 +174,12 @@ main:focus { outline: none; }
 .science { --branch: var(--theme-science); }
 .engineering { --branch: var(--theme-engineering); }
 
-.foundation { padding-block: clamp(3rem, 10vw, 8rem) 4rem; }
-.foundation__intro h1 {
-  font: 400 clamp(3.5rem, 8vw, 8rem)/0.91 var(--font-display);
-  letter-spacing: -0.025em;
-  margin-top: 1.4rem;
-}
-.foundation__intro em { color: var(--theme-science); }
-.foundation__branches {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem;
-  margin-top: 3rem;
-}
-.foundation__branch {
-  border-top: 1px solid var(--theme-rule);
-  padding-top: 1.25rem;
-}
-.foundation__branch h2 { color: var(--branch); font-size: 1.55rem; font-weight: 600; letter-spacing: -0.05em; }
-.foundation__branch p { max-width: 38ch; color: var(--theme-muted); margin-top: 0.45rem; }
-.concepts-index { margin-top: 3.5rem; border-top: 1px solid var(--theme-rule); padding-top: 1.25rem; }
-.concepts-index h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.5rem; }
-.concepts-index li { display: flex; align-items: baseline; gap: 0.2rem 1rem; flex-wrap: wrap; }
-.concepts-index a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
-.concepts-index p { color: var(--theme-muted); }
+.primary-nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+
+@keyframes page-fade-out { to { opacity: 0; } }
+@keyframes enter-science { from { opacity: 0.3; transform: translateY(9px); } }
+@keyframes enter-engineering { from { opacity: 0.3; transform: translateX(9px); } }
 
 @media (max-width: 720px) {
   .shell { width: calc(100% - 2.5rem); }
@@ -209,5 +191,6 @@ main:focus { outline: none; }
   .wordmark { grid-area: brand; }
   .primary-nav { grid-area: nav; }
   .theme-control { grid-area: theme; }
-  .foundation__branches { grid-template-columns: 1fr; gap: 1.4rem; }
+  .site-footer { align-items: flex-start; }
+  .footer-links { justify-content: flex-end; }
 }

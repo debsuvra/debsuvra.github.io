@@ -21,7 +21,7 @@ export const tasks: readonly Task[] = [
   { id: 'E', worker: 0, start: 5.5, end: 7, dependencies: ['B', 'D'] },
 ];
 
-const scheduleEnd = Math.max(...tasks.map((task) => task.end));
+export const scheduleEnd = Math.max(...tasks.map((task) => task.end));
 
 export function scheduleProgress(time: number) {
   return time % (scheduleEnd + 1.2);

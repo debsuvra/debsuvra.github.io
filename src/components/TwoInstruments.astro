@@ -1,0 +1,59 @@
+---
+import Instrument from './Instrument';
+import '../styles/homepage.css';
+
+interface Props {
+  prototype?: boolean;
+}
+
+const { prototype = false } = Astro.props;
+---
+
+<div class="shell paired" data-two-instruments>
+  <header class="paired__lead" data-entrance>
+    <p class="eyebrow">Open science &amp; open source</p>
+    <h1>How things work.<br /><em>How we build them.</em></h1>
+    <div class="paired__aside">
+      <p>A place to explore physical ideas through computation and share what it takes to build reliable software.</p>
+      <div class="branch-jumps">
+        <a href={prototype ? '#science' : '/science/'}>Explore Science</a>
+        <a href={prototype ? '#engineering' : '/engineering/'}>Explore Engineering</a>
+      </div>
+    </div>
+  </header>
+  <div class="paired__figures">
+    <section id="science" class="science" data-entrance>
+      <div class="paired__label">
+        <h2>Science</h2><p>Computational experiments</p>
+      </div>
+      <Instrument initialMode="waves" client:visible />
+    </section>
+    <section id="engineering" class="engineering" data-entrance>
+      <div class="paired__label">
+        <h2>Engineering</h2><p>Software in practice</p>
+      </div>
+      <Instrument initialMode="scheduler" client:visible />
+    </section>
+  </div>
+</div>
+
+<script>
+  import { animate } from 'motion/mini';
+
+  let animations: ReturnType<typeof animate>[] = [];
+  document.addEventListener('astro:page-load', () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const panels = document.querySelectorAll<HTMLElement>('[data-two-instruments] [data-entrance]');
+    animations = Array.from(panels, (panel, index) =>
+      animate(panel, { opacity: [0.82, 1], transform: ['translateY(7px)', 'translateY(0)'] }, {
+        duration: 0.24,
+        delay: index * 0.035,
+        ease: 'easeOut',
+      })
+    );
+  });
+  document.addEventListener('astro:before-swap', () => {
+    for (const animation of animations) animation.stop();
+    animations = [];
+  });
+</script>

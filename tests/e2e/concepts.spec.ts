@@ -4,15 +4,19 @@ import { concepts } from '../../src/config/site';
 test('opens each distinct prototype, with navigation and no horizontal overflow', async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Homepage concepts' })).toBeVisible();
+  await page.goto('/concepts/two-instruments/');
 
   for (const concept of concepts) {
-    await page.getByRole('link', { name: concept.name, exact: true }).click();
+    const address = `/concepts/${concept.id}/`;
+    if (!page.url().endsWith(address)) {
+      await page.getByRole('navigation', { name: 'Homepage concepts' })
+        .getByRole('link', { name: concept.name, exact: true }).click();
+    }
+    await expect(page).toHaveURL(address);
     await expect(page).toHaveTitle(new RegExp(concept.name));
     await expect(page.getByRole('navigation', { name: 'Homepage concepts' })
       .getByRole('link', { name: concept.name })).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link')).toHaveCount(2);
+    await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link')).toHaveCount(3);
     await expect(page.getByRole('button', { name: /Play motion/ }).first()).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       await page.evaluate(() => document.documentElement.clientWidth),

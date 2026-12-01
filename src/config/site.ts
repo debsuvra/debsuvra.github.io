@@ -20,3 +20,23 @@ export const branches = {
     description: 'Explore public software through project guides, technical articles and reproducible benchmarks.',
   },
 } as const;
+
+export const personalSites = [
+  { name: 'debsuvra.com', href: 'https://debsuvra.com' },
+  { name: 'debsuv.ro', href: 'https://debsuv.ro' },
+] as const;
+
+export const sections = {
+  science: [
+    { slug: 'experiments', title: 'Experiments', summary: 'Change a parameter and see how the model responds.' },
+    { slug: 'notebooks', title: 'Notebooks', summary: 'Follow the derivation, code and figures behind a calculation.' },
+    { slug: 'foundations', title: 'Foundations', summary: 'Explore the mathematics and numerical methods behind the models.' },
+  ],
+  engineering: [
+    { slug: 'projects', title: 'Projects', summary: 'Find public software, build instructions and project architecture.' },
+    { slug: 'articles', title: 'Articles', summary: 'Read about implementation choices, debugging and trade-offs.' },
+    { slug: 'benchmarks', title: 'Benchmarks', summary: 'Inspect measurement methods, tested configurations and results.' },
+  ],
+} as const;
+
+export type Branch = keyof typeof branches;
