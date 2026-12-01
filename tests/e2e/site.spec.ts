@@ -23,7 +23,11 @@ test('both branches and their indexes work through links and browser history', a
       await page.getByRole('link', { name: category.title, exact: true }).click();
       await expect(page).toHaveURL(`/${branch}/${category.slug}/`);
       await expect(page.getByRole('heading', { name: category.title })).toBeVisible();
-      await expect(page.getByText('No entries published yet.')).toBeVisible();
+      if (category.slug === 'projects' || category.slug === 'benchmarks') {
+        await expect(page.getByRole('link', { name: /TensorFlow Windows GPU/ })).toBeVisible();
+      } else {
+        await expect(page.getByText('No entries published yet.')).toBeVisible();
+      }
       await page.goBack();
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     }
@@ -96,7 +100,9 @@ test('retired post and unknown paths use the 404, and the Atom URL works', async
   const feed = await request.get('/feed.xml');
   expect(feed.ok()).toBe(true);
   expect(await feed.text()).toContain('http://www.w3.org/2005/Atom');
-  expect(await feed.text()).not.toContain('testing-mathjax');
+  const atom = await feed.text();
+  expect(atom).toContain('tensorflow-windows-gpu');
+  expect(atom).not.toContain('testing-mathjax');
 });
 
 test.describe('without JavaScript', () => {

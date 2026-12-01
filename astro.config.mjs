@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -9,6 +10,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [
     react(),
+    mdx(),
     {
       name: 'local-homepage-concepts',
       hooks: {
@@ -22,6 +24,9 @@ export default defineConfig({
       },
     },
   ],
+  markdown: {
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
+  },
   vite: {
     plugins: [tailwindcss()],
   },

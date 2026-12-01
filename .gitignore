@@ -13,3 +13,5 @@ vendor
 /artifacts/
 
 .DS_Store
+
+/.cache/

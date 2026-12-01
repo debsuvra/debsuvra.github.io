@@ -1,0 +1,97 @@
+---
+title: TensorFlow Windows GPU
+summary: Unofficial native Windows x64 CUDA wheels for a TensorFlow 2.22 release candidate, with a documented source build and GPU verification steps.
+tags: [Windows, CUDA, TensorFlow, XLA]
+publishedAt: '2026-12-01'
+draft: false
+repository: debsuvra/tensorflow-windows-gpu
+license: Apache-2.0
+status: Unofficial community fork
+attribution: "Debsuvra Ghosh maintains this fork. TensorFlow's upstream contributors authored the original project. The fork is distributed under the upstream Apache License 2.0. TensorFlow trademarks belong to their respective owners. The fork is independent of the TensorFlow project."
+related:
+  - collection: benchmarks
+    slug: tensorflow-windows-gpu-matmul
+references:
+  - title: Fork README at the reviewed commit
+    url: https://github.com/debsuvra/tensorflow-windows-gpu/blob/a4b76117e50f45945267a6bc1335f1e1a3588a24/README.md
+  - title: Windows CUDA source-build guide
+    url: https://github.com/debsuvra/tensorflow-windows-gpu/blob/a4b76117e50f45945267a6bc1335f1e1a3588a24/WINDOWS_CUDA_BUILD.md
+  - title: Flagship release notes and wheel checksums
+    url: https://github.com/debsuvra/tensorflow-windows-gpu/releases/tag/v2.22.0-rc1-win-cuda13
+  - title: Official TensorFlow installation documentation
+    url: https://www.tensorflow.org/install/pip
+  - title: Fork license
+    url: https://github.com/debsuvra/tensorflow-windows-gpu/blob/a4b76117e50f45945267a6bc1335f1e1a3588a24/LICENSE
+---
+
+import TableFrame from '../../components/content/TableFrame.astro';
+
+## Why native Windows
+
+Official TensorFlow packages ended native Windows GPU support after TensorFlow 2.10. For newer CUDA-enabled versions on Windows, the upstream installation guide directs users to WSL2. This fork restores a native CUDA path for applications and tooling that run directly on the Windows host. The initial published wheels use upstream TensorFlow **2.22.0-rc1** as their base.
+
+## Install a release wheel
+
+The fork publishes prebuilt **CPython 3.11, 3.12 and 3.13** wheels for Windows x64. The [release page](https://github.com/debsuvra/tensorflow-windows-gpu/releases/tag/v2.22.0-rc1-win-cuda13) lists all three files and [SHA256SUMS.txt](https://github.com/debsuvra/tensorflow-windows-gpu/releases/download/v2.22.0-rc1-win-cuda13/SHA256SUMS.txt). The example uses CPython 3.13 in a clean environment.
+
+```powershell
+py -3.13 -m venv .venv
+$repoUrl = "https://github.com/debsuvra/tensorflow-windows-gpu"
+$tag = "v2.22.0-rc1-win-cuda13"
+$wheel = "tensorflow-2.22.0rc1-cp313-cp313-win_amd64.whl"
+$download = "$repoUrl/releases/download/$tag/$wheel"
+.\.venv\Scripts\python.exe -m pip install "tensorflow[and-cuda] @ $download"
+```
+
+Use the matching release asset for another supported CPython version. The `[and-cuda]` extra installs NVIDIA’s CUDA 13 and cuDNN 9 runtime packages into the environment. With system CUDA and cuDNN, the release guidance describes installing the bare wheel and setting `CUDA_PATH` and `CUDNN_PATH`.
+
+## Compatibility and verified features
+
+<TableFrame label="Portable wheel requirements">
+
+| Component | Portable release requirements |
+| --- | --- |
+| Platform | Windows 10 or 11 x64, with the [Microsoft Visual C++ Redistributable 2015–2022 x64](https://aka.ms/vs/17/release/vc_redist.x64.exe) |
+| CPU | x86-64-v3 baseline, including AVX2 and FMA |
+| NVIDIA GPU | Embedded device code for `sm_75`, `sm_80`, `sm_86`, `sm_89`, `sm_90`, and `sm_120`, plus `compute_120` PTX |
+| NVIDIA driver | CUDA 13-capable. The release lists R580+ as the baseline. Check the driver requirement for the runtime version you install. |
+| Build SDK versions | CUDA 13.0.0 and cuDNN 9.12.0 |
+| Documented runtime range | CUDA 13.0–13.5 and cuDNN 9.12–9.28 |
+
+</TableFrame>
+
+The fork documents single-GPU eager and `tf.function` execution, cuDNN convolution and backpropagation, XLA GPU compilation with `jit_compile=True`, Keras 3 training and inference, and CUPTI profiling. The reference build guide reports verification with **Keras 3.16**. These are documented configurations and checks, with source-build options described separately in the guide.
+
+## Verify GPU execution
+
+This smoke check requires a visible GPU and confirms that a small XLA-compiled matrix multiplication returns a tensor on it.
+
+```python
+import tensorflow as tf
+
+gpus = tf.config.list_physical_devices("GPU")
+assert gpus, "TensorFlow did not detect a GPU"
+
+@tf.function(jit_compile=True)
+def multiply(x):
+    return tf.matmul(x, x)
+
+with tf.device("/GPU:0"):
+    result = multiply(tf.ones((64, 64), dtype=tf.float32))
+    assert "GPU:0" in result.device, result.device
+    print(tf.__version__, result.device, float(result[0, 0]))
+```
+
+## Architecture and source builds
+
+The build uses Bazel to coordinate two toolchains. LLVM 22 handles the host C++ build with `clang-cl` and `lld-link`. NVIDIA’s `nvcc` compiles CUDA device code using MSVC as its host compiler. The Windows runtime discovers CUDA and cuDNN DLLs and locates the XLA tools `ptxas` and `libdevice` from the Python environment or a system install.
+
+For a source build, follow the [pinned Windows guide](https://github.com/debsuvra/tensorflow-windows-gpu/blob/a4b76117e50f45945267a6bc1335f1e1a3588a24/WINDOWS_CUDA_BUILD.md) for the toolchain setup and required environment. It uses `win_cuda_clang` for a machine-specific wheel and `win_cuda_clang_release` for the portable wheel. The Bazel target is `//tensorflow/tools/pip_package:wheel`. The guide documents CPython 3.10–3.13 source builds. The release provides wheels for 3.11–3.13.
+
+## Measured performance
+
+The fork reports `8192 × 8192` MatMul throughput on a GeForce RTX 5090 and Windows 11. The [benchmark page](/engineering/benchmarks/tensorflow-windows-gpu-matmul/) gives the portable and workstation measurements, precision modes, timing procedure and provenance limits.
+
+## Known limitations and release history
+
+The documented CUDA path targets CUDA 13. Native Windows NCCL and NVSHMEM collectives are unavailable, and the build guide covers Python wheels. The project does not package a standalone TensorFlow C++ SDK. For release changes, use the [GitHub release history](https://github.com/debsuvra/tensorflow-windows-gpu/releases) and [fork commits](https://github.com/debsuvra/tensorflow-windows-gpu/commits/r2.22-win-cuda/).

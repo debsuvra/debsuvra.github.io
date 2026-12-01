@@ -60,3 +60,10 @@
 @media (max-width: 560px) {
   .editorial__index li { grid-template-columns: 1fr; }
 }
+
+.editorial__subhead {
+  margin-bottom: 0.7rem;
+  color: var(--editorial-accent);
+  font-size: 1.35rem;
+  font-weight: 620;
+}
