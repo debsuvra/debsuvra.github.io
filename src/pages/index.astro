@@ -1,0 +1,34 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { branches, concepts } from '../config/site';
+---
+
+<SiteLayout>
+  <div class="shell foundation">
+    <div class="foundation__intro">
+      <p class="eyebrow">Open science &amp; open source</p>
+      <h1>Compute to understand.<br /><em>Build to share.</em></h1>
+    </div>
+    <div class="foundation__branches">
+      {Object.entries(branches).map(([id, branch]) => (
+        <section id={id} class:list={['foundation__branch', id]}>
+          <h2>{branch.name}</h2>
+          <p>{branch.description}</p>
+        </section>
+      ))}
+    </div>
+    {import.meta.env.DEV && (
+      <section aria-labelledby="prototype-title" class="concepts-index">
+        <h2 id="prototype-title">Homepage concepts</h2>
+        <ul>
+          {concepts.map((concept) => (
+            <li>
+              <a href={`/concepts/${concept.id}/`}>{concept.name}</a>
+              <p>{concept.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</SiteLayout>

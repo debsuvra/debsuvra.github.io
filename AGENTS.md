@@ -1,0 +1,7 @@
+# Lab & Forge repository instructions
+
+- Start with the current phase contract in `.agents/contracts/` and the latest relevant log in `.agents/logs/`. The owner approved the Phase 0 proposal and Phase 1 implementation on 2026-12-01. Prototype selection gates Phase 2. Work within the authorized phase and record significant changes to scope and architecture.
+- Use a development branch for implementation. Preserve legacy content and URLs according to the agreed migration plan. Keep the live publisher available until the authorized cutover. Public deployment and changes to Pages settings require explicit owner approval. Leave DNS and both personal sites alone.
+- Trace scientific and engineering claims to cited evidence. For numerical work, define a reference and acceptance tolerances before implementation, then test the solver independently of the browser. Keep measured benchmark results tied to the exact configuration and method. Obtain approval before publishing unpublished material.
+- Treat MDX as code, keep draft content out of all public output and preserve source, release and license attribution. Keep production builds usable when external metadata services are unavailable.
+- Before phase handoff, check the agreed criteria with appropriate automated tests and visual inspection. Record modified files, results, remaining issues, visual evidence where applicable and the next approval in the phase log.

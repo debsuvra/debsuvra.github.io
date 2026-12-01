@@ -1,0 +1,83 @@
+---
+import { site } from '../config/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  prototype?: boolean;
+}
+
+const { title, description = site.description, prototype = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    {prototype && <meta name="robots" content="noindex, nofollow" />}
+    <title>{title ? `${title} · ${site.name}` : site.name}</title>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('labforge-theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="site-header">
+      <div class="shell site-header__inner">
+        <a class="wordmark" href="/">
+          <span class="wordmark__symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          {site.name}
+        </a>
+        <nav aria-label="Primary" class="primary-nav">
+          <a href="#science">Science</a>
+          <a href="#engineering">Engineering</a>
+        </nav>
+        <label class="theme-control" hidden>
+          <span class="sr-only">Theme</span>
+          <select id="site-theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer shell">
+      <a href="/" class="footer-brand">{site.name}</a>
+      <a href={site.github}>GitHub</a>
+    </footer>
+    <script>
+      import { isThemePreference } from '../lib/theme';
+
+      const selector = document.querySelector<HTMLSelectElement>('#site-theme');
+      if (selector) {
+        selector.value = document.documentElement.dataset.theme ?? 'system';
+        selector.closest('label')?.removeAttribute('hidden');
+        selector.addEventListener('change', () => {
+          const preference = selector.value;
+          if (!isThemePreference(preference)) return;
+          if (preference === 'system') {
+            delete document.documentElement.dataset.theme;
+          } else {
+            document.documentElement.dataset.theme = preference;
+          }
+          try {
+            localStorage.setItem('labforge-theme', preference);
+          } catch {
+            // The theme still applies for this page when storage is unavailable.
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

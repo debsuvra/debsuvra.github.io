@@ -1,0 +1,28 @@
+# Lab & Forge
+
+Local Phase 1 foundation for an open science and open-source engineering site. The production branch serves the legacy Jekyll site until the approved Astro cutover.
+
+## Local development
+
+Use Node.js 24.23.0 (see `.nvmrc`) and its bundled npm 11.21.3.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the Local URL printed by Astro. Use the homepage's concept links to compare [Two Instruments](http://localhost:4321/concepts/two-instruments/), [Field Notes](http://localhost:4321/concepts/field-notes/) and [Shared Workbench](http://localhost:4321/concepts/shared-workbench/). The concepts are development-only. The static build contains the foundation homepage.
+
+## Checks
+
+```sh
+npm run check
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright runs desktop and mobile Chromium. The Astro workflow tests and uploads a build artifact without deploying it. When dependencies change, commit the matching `package-lock.json`. The self-hosted fonts and their licenses are in `public/fonts/`.
+
+See the [architecture proposal](docs/phase-0-proposal.md) and [phase contracts](.agents/contracts/phase-contracts.md).
