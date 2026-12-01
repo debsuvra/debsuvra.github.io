@@ -1,0 +1,88 @@
+.nematic {
+  --panel: #102622;
+  --panel-text: #d0e8de;
+  border-block: 1px solid var(--theme-rule);
+  padding-block: 1rem;
+}
+
+.nematic__controls, .nematic__playback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.55rem 0.85rem;
+}
+.nematic__controls { margin-bottom: 1rem; }
+.nematic label { display: grid; gap: 0.25rem; color: var(--theme-muted); font-size: 0.9rem; }
+.nematic :is(input, select, button) {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--theme-rule);
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  font-size: 0.95rem;
+}
+.nematic input { width: min(12rem, 100%); }
+.nematic button { cursor: pointer; font-weight: 600; }
+.nematic button:enabled:hover { border-color: var(--theme-science); background: var(--theme-active); }
+.nematic button:disabled { opacity: 0.55; cursor: default; }
+.nematic__controls [role="alert"] { width: 100%; color: var(--theme-engineering); }
+
+.nematic__workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.56fr);
+  gap: 1rem 1.4rem;
+}
+.nematic__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--panel);
+}
+.nematic__stage canvas, .nematic__schematic { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nematic__glyphs {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  place-items: center;
+}
+.nematic__glyphs i { width: 70%; height: 1px; background: #a9ecd5; transform: rotate(var(--director-angle)); opacity: var(--director-alpha); }
+.nematic__marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--panel);
+  font-weight: 700;
+}
+.nematic__marker--plus { left: 43.75%; color: #ffdbab; }
+.nematic__marker--minus { left: 56.25%; color: #9bd9ff; }
+.nematic figcaption, .nematic__static-note, .nematic__revision {
+  margin-top: 0.55rem;
+  color: var(--theme-muted);
+  font-size: 0.88rem;
+}
+.nematic__readout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.55rem 0.65rem;
+  margin-top: 1rem;
+  font-size: 0.92rem;
+}
+.nematic__readout dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: end; }
+.nematic__revision { font-family: var(--font-mono); }
+.nematic__plot { margin-top: 1.2rem; }
+.nematic__plot label { width: fit-content; margin-bottom: 0.55rem; }
+.nematic__plot canvas { width: 100%; height: 10rem; background: var(--panel); }
+.article .nematic__plot ul { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; list-style: none; padding: 0; }
+
+@media (max-width: 650px) {
+  .nematic__workspace { grid-template-columns: minmax(0, 1fr); }
+}

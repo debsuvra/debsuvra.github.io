@@ -25,6 +25,8 @@ test('both branches and their indexes work through links and browser history', a
       await expect(page.getByRole('heading', { name: category.title })).toBeVisible();
       if (category.slug === 'projects' || category.slug === 'benchmarks') {
         await expect(page.getByRole('link', { name: /TensorFlow Windows GPU/ })).toBeVisible();
+      } else if (category.slug === 'experiments') {
+        await expect(page.getByRole('link', { name: 'Nematic Defects and Coarsening' })).toBeVisible();
       } else {
         await expect(page.getByText('No entries published yet.')).toBeVisible();
       }

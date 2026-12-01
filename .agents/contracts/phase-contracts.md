@@ -1,6 +1,6 @@
 # Lab & Forge — Proposed phase contracts
 
-2026-12-01 · Phase 1 approved
+2026-12-01 · Phases 1–4 approved
 
 Every phase starts from the agreed acceptance criteria. Record scope changes before implementation. At handoff, report changes, files, tests and outcomes, remaining issues, visual evidence where relevant, and the next approval. Use a development branch. A passing build is one check among the checks below.
 
@@ -16,8 +16,4 @@ Every phase starts from the agreed acceptance criteria. Record scope changes bef
 
 ## Phase 4 candidate and numerical contract
 
-Candidate for owner review — two identical masses attached to fixed walls by identical springs and coupled by a spring. Use physical mass `m > 0`, wall spring stiffness `k > 0` and coupling stiffness `kc ≥ 0`. The normal mode angular frequencies are √(k/m) and √((k + 2kc)/m). The exact modal propagator advances displacement and velocity at a defined step and supplies a closed-form baseline. State explicitly that the model has no damping, driving or stochastic term. A reproducible preset and initial conditions are sufficient for this deterministic system. Document units and the display sampling requirement, including aliasing limits at the highest mode frequency.
-
-Before writing the solver, freeze the parameter and time domain and confirm tolerances. Proposed starting checks for bounded, order-one normalized inputs are absolute errors at or below 1e-10 per normalized state component on single advance, and normalized energy drift at or below 1e-9 over a defined multi-period run. Include hand-derived zero-coupling motion and pure symmetric/antisymmetric modes, an independent direct-coordinate reference or analytic identities, zero-energy equilibrium, energy balance including the coupling spring, invalid parameters, and fixed initial conditions. Report the time horizon, steps, tolerance convention and observed residuals. Use a bounded per-frame catch-up policy so display timing does not redefine the mathematical update.
-
-Verify a localized-displacement preset against its modal prediction. Plot signed displacements, mode energies and total energy. If displaying subsystem energies, state how the coupling term is allocated. Document conditions under which exchange is readily visible and show that the individual mode energies are conserved. The Phase 4 review will assess numerical agreement and how faithfully the model illustrates the intended phenomena.
+The approved first experiment is [Nematic defects and coarsening](phase-4-nematic.md). The owner requested a nematic simulation in place of the oscillator candidate. The owner approved the new model and acceptance criteria before implementation.
