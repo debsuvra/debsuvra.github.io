@@ -87,7 +87,8 @@ test('reduced motion retains both figures and ordinary navigation', async ({ pag
   await page.goto('/');
   for (const instrument of ['science', 'engineering']) {
     await page.locator(`#${instrument} canvas`).scrollIntoViewIfNeeded();
-    await expect(page.locator(`#${instrument} .instrument__still`)).toHaveCount(0);
+    await expect(page.locator(`#${instrument} .instrument__still`)).toBeHidden();
+    await expect(page.locator(`#${instrument} canvas`)).toBeVisible();
   }
   await expect(page.getByRole('button', { name: /Play motion/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'Explore Engineering' }).click();

@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -11,6 +12,7 @@ export default defineConfig({
   integrations: [
     react(),
     mdx(),
+    sitemap({ filter: (url) => !new URL(url).pathname.startsWith('/404') }),
     {
       name: 'local-homepage-concepts',
       hooks: {
@@ -25,7 +27,7 @@ export default defineConfig({
     },
   ],
   markdown: {
-    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
+    shikiConfig: { themes: { light: 'github-light-high-contrast', dark: 'github-dark' } },
   },
   vite: {
     plugins: [tailwindcss()],

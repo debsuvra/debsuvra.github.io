@@ -44,6 +44,7 @@
 }
 .paired__label p { color: var(--theme-muted); font-size: 0.875rem; }
 
+labforge-instrument { display: block; min-width: 0; }
 .instrument { --display-grid: #315049; --display-base: #102622; --display-ink: #cbefe3; min-width: 0; }
 .instrument--scheduler { --display-grid: #594039; --display-base: #2b201d; --display-ink: #f2d4bd; }
 .instrument__screen {

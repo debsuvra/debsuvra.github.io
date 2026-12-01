@@ -1,6 +1,6 @@
 # Lab & Forge
 
-Local Phase 4 implementation for an open science and open-source engineering site. The production branch serves the legacy Jekyll site until the approved Astro cutover.
+An open science and open-source engineering site built with Astro and published through GitHub Pages.
 
 ## Local development
 
@@ -20,7 +20,8 @@ npm run check
 npm test
 npm run test:content
 npm run build
-npx playwright install chromium
+npm run test:release
+npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
@@ -31,3 +32,5 @@ See the [architecture proposal](docs/phase-0-proposal.md) and [phase contracts](
 See the [content authoring guide](docs/content-authoring.md) for the six templates, MDX components and offline builds.
 
 The [nematic experiment](http://localhost:4321/science/experiments/nematic-defects/) runs its solver in a browser worker. Run `npm test` for the browser-independent numerical checks.
+
+See the [release runbook](docs/releasing.md) for the publishing workflow and recovery notes.
