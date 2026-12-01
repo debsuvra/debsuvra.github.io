@@ -1,4 +1,5 @@
 ---
+import HomeInstrument from './HomeInstrument.astro';
 import Instrument from './Instrument';
 import '../styles/homepage.css';
 
@@ -26,13 +27,13 @@ const { prototype = false } = Astro.props;
       <div class="paired__label">
         <h2>Science</h2><p>Computational experiments</p>
       </div>
-      <Instrument initialMode="waves" client:visible />
+      {prototype ? <Instrument initialMode="waves" client:visible /> : <HomeInstrument mode="waves" />}
     </section>
     <section id="engineering" class="engineering" data-entrance>
       <div class="paired__label">
         <h2>Engineering</h2><p>Software in practice</p>
       </div>
-      <Instrument initialMode="scheduler" client:visible />
+      {prototype ? <Instrument initialMode="scheduler" client:visible /> : <HomeInstrument mode="scheduler" />}
     </section>
   </div>
 </div>

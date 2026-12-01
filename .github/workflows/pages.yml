@@ -1,47 +1,42 @@
-name: GitHub Pages
+name: Publish Lab & Forge
 
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: github-pages
+  cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    env:
+      LABFORGE_GITHUB_OFFLINE: '1'
     steps:
-      - uses: actions/checkout@v7
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          bundler-cache: true
-      - name: Build site
-        env:
-          JEKYLL_ENV: production
-        run: bundle exec jekyll build
-      - name: Verify the legacy publication
-        run: |
-          test -f _site/index.html
-          test -f _site/about/index.html
-          test -f _site/2022/12/26/testing-mathjax.html
-          test -f _site/feed.xml
-          test -f _site/404.html
-          for path in src public docs tests scripts dist package.json package-lock.json; do
-            test ! -e "_site/$path"
-          done
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Verify npm pin
+        run: test "$(npm --version)" = "$(node -p 'require("./package.json").packageManager.split("@")[1]')"
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:release
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: dist
+          retention-days: 14
 
   deploy:
-    if: github.ref == 'refs/heads/main'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
@@ -49,5 +44,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         id: deployment

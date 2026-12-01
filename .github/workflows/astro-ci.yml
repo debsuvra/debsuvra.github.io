@@ -32,19 +32,19 @@ jobs:
       - run: npm test
       - run: npm run test:content
       - run: npm run build
-      - name: Check public output
-        run: |
-          test -f dist/index.html
-          test ! -e dist/concepts
-          if grep -rIq '/concepts/' dist; then
-            echo 'Concept routes leaked into the production build'
-            exit 1
-          fi
-          test -f dist/404.html
-          test -f dist/feed.xml
-          test ! -e dist/2022/12/26/testing-mathjax.html
-      - run: npx playwright install --with-deps chromium
+      - run: npm run test:release
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+      - name: Smoke test the production artifact
+        run: |
+          ASTRO_PREVIEW_BACKGROUND=0 npm run preview -- --host 127.0.0.1 --port 4323 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:4323/; then break; fi
+            sleep 0.5
+          done
+          npm run test:smoke -- http://127.0.0.1:4323/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: astro-build

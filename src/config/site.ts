@@ -22,7 +22,7 @@ export const branches = {
 } as const;
 
 export const personalSites = [
-  { name: 'debsuvra.com', href: 'https://debsuvra.com' },
+  { name: 'debsuvra.com', href: 'https://www.debsuvra.com/' },
   { name: 'debsuv.ro', href: 'https://debsuv.ro' },
 ] as const;
 

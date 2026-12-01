@@ -1,0 +1,103 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getPublishedEntries, hrefFor } from '../lib/published';
+import '../styles/editorial.css';
+
+const entries = await getPublishedEntries();
+---
+
+<SiteLayout title="Search" description="Search the articles, projects and experiments on Lab & Forge." searchIndex={false}>
+  <div class="shell editorial search">
+    <header class="editorial__head">
+      <h1>Search</h1>
+      <p>Find experiments, projects and benchmarks.</p>
+    </header>
+    <labforge-search>
+      <form role="search" hidden>
+        <label for="site-search">Search the site</label>
+        <div>
+          <input id="site-search" type="search" name="q" maxlength="120" required />
+          <button type="submit">Search</button>
+        </div>
+      </form>
+      <p role="status" class="search__status"></p>
+      <ul class="search__results" aria-label="Search results"></ul>
+    </labforge-search>
+    <section class="editorial__content">
+      <h2 class="editorial__subhead">Browse published entries</h2>
+      <ul class="editorial__index">
+        {entries.map((entry) => <li><a href={hrefFor(entry)}>{entry.data.title}</a><p>{entry.data.summary}</p></li>)}
+      </ul>
+    </section>
+  </div>
+</SiteLayout>
+
+<script>
+  interface IndexedPage { url: string; excerpt: string; meta: { title?: string } }
+  interface SearchIndex { search(query: string): Promise<{ results: { data(): Promise<IndexedPage> }[] }> }
+
+  let index: Promise<SearchIndex> | undefined;
+
+  class LabforgeSearch extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form');
+      const input = form?.querySelector('input');
+      const status = this.querySelector<HTMLElement>('[role="status"]');
+      const list = this.querySelector('ul');
+      if (!form || !input || !status || !list) return;
+      form.hidden = false;
+      let request = 0;
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        const query = input.value.trim();
+        const current = ++request;
+        list.replaceChildren();
+        if (!query) {
+          status.textContent = 'Enter a search term.';
+          return;
+        }
+        status.textContent = 'Searching…';
+        try {
+          const moduleUrl = '/pagefind/pagefind.js';
+          index ??= import(/* @vite-ignore */ moduleUrl).catch((error) => {
+            index = undefined;
+            throw error;
+          });
+          const { results } = await (await index).search(query);
+          const pages = await Promise.all(results.slice(0, 12).map((entry) => entry.data()));
+          if (current !== request) return;
+          status.textContent = results.length ? `${results.length} result${results.length === 1 ? '' : 's'}` : 'No matching results.';
+          for (const page of pages) {
+            const url = new URL(page.url, location.origin);
+            if (url.origin !== location.origin) continue;
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            const excerpt = document.createElement('p');
+            link.href = url.pathname;
+            link.textContent = page.meta.title ?? url.pathname;
+            excerpt.textContent = new DOMParser().parseFromString(page.excerpt, 'text/html').body.textContent;
+            item.append(link, excerpt);
+            list.append(item);
+          }
+        } catch {
+          if (current === request) status.textContent = 'Search is unavailable. Browse the published entries below.';
+        }
+      };
+    }
+  }
+
+  if (!customElements.get('labforge-search')) customElements.define('labforge-search', LabforgeSearch);
+</script>
+
+<style>
+  form { padding-top: 1.75rem; }
+  form label { display: block; font-weight: 550; margin-bottom: 0.55rem; }
+  form div { display: flex; gap: 0.7rem; max-width: 42rem; }
+  input, button { min-height: 44px; padding: 0.35rem 0.7rem; border: 1px solid var(--theme-rule); }
+  input { flex: 1; min-width: 0; }
+  button { font-weight: 650; cursor: pointer; background: var(--theme-active); }
+  .search__status { margin-top: 0.8rem; color: var(--theme-muted); }
+  .search__results :global(li) { padding-block: 0.7rem; border-bottom: 1px solid var(--theme-rule); }
+  .search__results :global(a) { font-weight: 650; text-decoration: underline; }
+  .search__results :global(p) { max-width: 70ch; color: var(--theme-muted); }
+</style>

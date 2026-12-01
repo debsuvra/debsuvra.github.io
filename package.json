@@ -11,15 +11,19 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "test": "vitest run",
     "test:content": "node scripts/verify-content.mjs",
+    "test:release": "node scripts/check-release.mjs",
+    "test:smoke": "node scripts/smoke-release.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",
     "@astrojs/react": "7.1.9",
+    "@astrojs/rss": "4.0.19",
+    "@astrojs/sitemap": "3.7.6",
     "astro": "7.4.13",
     "katex": "0.19.1",
     "motion": "14.14.0",
@@ -34,6 +38,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "oxc-transform-react": "0.156.0",
+    "pagefind": "1.6.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
