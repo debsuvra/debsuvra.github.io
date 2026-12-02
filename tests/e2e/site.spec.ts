@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { sections, type Branch } from '../../src/config/site';
+import { defects } from '../../src/lib/optics';
 
 test('both branches and their indexes work through links and browser history', async ({ page }) => {
   const errors: string[] = [];
@@ -12,7 +13,7 @@ test('both branches and their indexes work through links and browser history', a
 
   for (const branch of Object.keys(sections) as Branch[]) {
     const name = branch === 'science' ? 'Science' : 'Engineering';
-    await page.getByRole('link', { name: `Explore ${name}`, exact: true }).click();
+    await page.locator(`#${branch}`).getByRole('link', { name: `Browse ${name}`, exact: true }).click();
     await expect(page).toHaveURL(`/${branch}/`);
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     await expect(page.locator('main')).toBeFocused();
@@ -119,21 +120,22 @@ const heldFrames = (canvas: HTMLCanvasElement) => (async () => {
 test('figures play by default, stop offscreen and stay paused for the session', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 400 });
   await page.goto('/');
-  for (const [id, label] of [['science', 'standing waves'], ['engineering', 'task schedule']]) {
+  for (const [id, label] of [['science', 'polarized-light figure'], ['engineering', 'matrix-multiply figure']]) {
     const plot = page.locator(`#${id} canvas`);
     const snapshot = () => plot.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
     await plot.scrollIntoViewIfNeeded();
     const first = await snapshot();
     await expect.poll(snapshot).not.toBe(first);
-    await page.evaluate(() => window.scrollTo(0, 0));
+    // The figures sit near the top, so move them offscreen by scrolling to the end of the page.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(plot).not.toBeInViewport();
     const offscreen = await plot.evaluate(heldFrames);
     expect(offscreen[1]).toBe(offscreen[0]);
 
     await plot.scrollIntoViewIfNeeded();
-    await page.getByRole('button', { name: `Pause motion for ${label}` }).click();
+    await page.getByRole('button', { name: `Pause the ${label}` }).click();
     await plot.scrollIntoViewIfNeeded();
-    await expect(page.getByRole('button', { name: `Play motion for ${label}` })).toBeVisible();
+    await expect(page.getByRole('button', { name: `Play the ${label}` })).toBeVisible();
     const paused = await plot.evaluate(heldFrames);
     expect(paused[1]).toBe(paused[0]);
   }
@@ -141,25 +143,59 @@ test('figures play by default, stop offscreen and stay paused for the session', 
   await page.reload();
   const plot = page.locator('#science canvas');
   await plot.scrollIntoViewIfNeeded();
-  await expect(page.getByRole('button', { name: 'Play motion for standing waves' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play the polarized-light figure' })).toBeVisible();
   const reloaded = await plot.evaluate(heldFrames);
   expect(reloaded[1]).toBe(reloaded[0]);
 });
 
-test('reduced motion retains both figures and ordinary navigation', async ({ page }) => {
+test('reduced motion retains both figures, the polarizer control and ordinary navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   for (const instrument of ['science', 'engineering']) {
-    await page.locator(`#${instrument} canvas`).scrollIntoViewIfNeeded();
-    await expect(page.locator(`#${instrument} .instrument__still`)).toBeHidden();
-    await expect(page.locator(`#${instrument} canvas`)).toBeVisible();
+    const plot = page.locator(`#${instrument} canvas`);
+    await plot.scrollIntoViewIfNeeded();
+    await expect(page.locator(`#${instrument} .figure__still`)).toBeHidden();
+    await expect(plot).toBeVisible();
+    const still = await plot.evaluate(heldFrames);
+    expect(still[1]).toBe(still[0]);
   }
-  await expect(page.getByRole('button', { name: /(Play|Pause) motion/ })).toHaveCount(0);
-  await expect(page.locator('[data-revealed]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(Play|Pause) the/ })).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
-  await expect(page.locator('.paired__accent')).toHaveCSS('opacity', '1');
-  await page.getByRole('link', { name: 'Explore Engineering' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1');
+
+  // Turning the polarizers is the reader's own action, so it still works.
+  const plot = page.locator('#science canvas');
+  await plot.scrollIntoViewIfNeeded();
+  const before = await plot.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await page.getByRole('slider', { name: 'Polarizer angle', exact: true }).fill('70');
+  await expect(page.locator('#science output')).toHaveText('70°');
+  expect(await plot.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).not.toBe(before);
+
+  await page.locator('#engineering').getByRole('link', { name: 'Browse Engineering' }).click();
   await expect(page.getByRole('heading', { name: 'Engineering', exact: true })).toBeVisible();
+});
+
+test('the polarizer slider pauses the figure and a theme change repaints it', async ({ page }) => {
+  await page.goto('/');
+  const plot = page.locator('#science canvas');
+  await plot.scrollIntoViewIfNeeded();
+  const slider = page.getByRole('slider', { name: 'Polarizer angle', exact: true });
+  await slider.fill('45');
+  await expect(page.getByRole('button', { name: 'Play the polarized-light figure' })).toBeVisible();
+  await expect(page.locator('#science output')).toHaveText('45°');
+  const light = await plot.evaluate(heldFrames);
+  expect(light[1]).toBe(light[0]);
+  // At a defect core the sample has no birefringence: the plate's magenta shows, or black between crossed polarizers.
+  const core = () => plot.evaluate((canvas: HTMLCanvasElement, [u, v]) => {
+    const pixel = canvas.getContext('2d')!.getImageData(Math.round(u * canvas.width), Math.round((1 - v) * canvas.height), 1, 1).data;
+    return [pixel[0], pixel[1], pixel[2]];
+  }, [defects[0].u, defects[0].v]);
+  const [red, green] = await core();
+  expect(red).toBeGreaterThan(120);
+  expect(red).toBeGreaterThan(green + 60);
+  await page.getByRole('combobox', { name: 'Theme' }).selectOption('dark');
+  await expect.poll(() => plot.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).not.toBe(light[0]);
+  await expect.poll(async () => (await core()).reduce((sum, value) => sum + value, 0)).toBeLessThan(150);
 });
 
 test('retired post and unknown paths use the 404, and the Atom URL works', async ({ page, request }) => {
@@ -180,9 +216,14 @@ test.describe('without JavaScript', () => {
 
   test('both illustrations and branch links are available', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#science .instrument__wave')).toBeVisible();
-    await expect(page.locator('#engineering .instrument__task')).toHaveCount(5);
-    await page.getByRole('link', { name: 'Explore Science' }).click();
+    await expect(page.locator('#science .figure__still')).toBeVisible();
+    await expect(page.locator('#science .figure__director path')).toBeVisible();
+    await expect(page.locator('#engineering .figure__still rect')).toHaveCount(108 + 12 + 9);
+    await expect(page.getByRole('slider', { name: 'Polarizer angle', exact: true })).toBeHidden();
+    const still = await page.locator('#science .figure__still').evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(still).toContain('/figures/optics-');
+    expect((await page.request.get('/figures/optics-plate.png')).headers()['content-type']).toBe('image/png');
+    await page.locator('#science').getByRole('link', { name: 'Browse Science' }).click();
     await expect(page.getByRole('heading', { name: 'Science', exact: true })).toBeVisible();
   });
 });

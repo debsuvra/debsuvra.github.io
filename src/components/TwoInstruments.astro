@@ -1,49 +1,69 @@
 ---
-import HomeInstrument from './HomeInstrument.astro';
-import Instrument from './Instrument';
+import OpticsFigure from './OpticsFigure.astro';
+import TilesFigure from './TilesFigure.astro';
+import { branchFor, type Collection } from '../lib/content-model';
+import { getPublishedEntries, hrefFor } from '../lib/published';
 import '../styles/homepage.css';
 
-interface Props {
-  prototype?: boolean;
-}
+const kinds: Record<Collection, string> = {
+  experiments: 'Experiment',
+  notebooks: 'Notebook',
+  foundations: 'Foundation',
+  projects: 'Project',
+  articles: 'Article',
+  benchmarks: 'Benchmark',
+};
 
-const { prototype = false } = Astro.props;
+const entries = await getPublishedEntries();
+const find = (collection: Collection, slug: string) =>
+  entries.find((entry) => entry.collection === collection && (entry.data.slug ?? entry.id) === slug);
+const experiment = find('experiments', 'nematic-defects');
+const project = find('projects', 'tensorflow-windows-gpu');
+const recent = entries.slice(0, 3);
 ---
 
-<div class="shell paired" data-two-instruments>
-  <div class="paired__glow" aria-hidden="true"></div>
-  <header class="paired__lead">
-    <p class="eyebrow rise">Open science &amp; open source</p>
-    <h1>
-      <span class="paired__line rise" style="--rise-order: 1">How things work.</span>
-      <em class="paired__line paired__accent rise" style="--rise-order: 2">How we build them.</em>
-    </h1>
-    <div class="paired__aside rise" style="--rise-order: 4">
-      <p>A place to explore physical ideas through computation and share what it takes to build reliable software.</p>
-      <div class="branch-jumps">
-        <a class="pill science" href={prototype ? '#science' : '/science/'}>
-          Explore Science
-          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h9M8.5 4l4 4-4 4" /></svg>
-        </a>
-        <a class="pill engineering" href={prototype ? '#engineering' : '/engineering/'}>
-          Explore Engineering
-          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h9M8.5 4l4 4-4 4" /></svg>
-        </a>
-      </div>
-    </div>
-  </header>
-  <div class="paired__figures">
-    <section id="science" class="science rise" style="--rise-order: 5">
-      <div class="paired__label">
-        <h2>Science</h2><p>Computational experiments</p>
-      </div>
-      {prototype ? <Instrument initialMode="waves" client:visible /> : <HomeInstrument mode="waves" />}
-    </section>
-    <section id="engineering" class="engineering rise" style="--rise-order: 6">
-      <div class="paired__label">
-        <h2>Engineering</h2><p>Software in practice</p>
-      </div>
-      {prototype ? <Instrument initialMode="scheduler" client:visible /> : <HomeInstrument mode="scheduler" />}
-    </section>
-  </div>
+<div class="shell pair">
+  <h1 class="pair__title"><span>How things work.</span> <span>How we build them.</span></h1>
+
+  <section id="science" class="pair__branch science" aria-labelledby="science-title">
+    <OpticsFigure />
+    <h2 id="science-title">Science</h2>
+    <p>
+      Nematic defects seen between crossed polarizers. Turn the polarizers and the brushes around +½ defects turn
+      with them at twice the speed. Around −½ defects they turn the other way.
+    </p>
+    <ul class="pair__links">
+      {experiment && <li><a href={hrefFor(experiment)}>Open the nematic experiment</a></li>}
+      <li><a href="/science/">Browse Science</a></li>
+    </ul>
+  </section>
+
+  <section id="engineering" class="pair__branch engineering" aria-labelledby="engineering-title">
+    <TilesFigure />
+    <h2 id="engineering-title">Engineering</h2>
+    <p>
+      A tiled matrix multiply, drawn as a schematic. Each output tile lights up while it combines a band of rows
+      from A with a band of columns from B, and tiles run in waves because a GPU works on only so many at once.
+      The flagship benchmark times this operation for 8192 × 8192 matrices on an RTX 5090.
+    </p>
+    <ul class="pair__links">
+      {project && <li><a href={hrefFor(project)}>Read the TensorFlow Windows GPU guide</a></li>}
+      <li><a href="/engineering/">Browse Engineering</a></li>
+    </ul>
+  </section>
 </div>
+
+{recent.length > 0 && (
+  <section class="shell recent" aria-labelledby="recent-title">
+    <h2 id="recent-title">Recently published</h2>
+    <ul class="recent__list">
+      {recent.map((entry) => (
+        <li class={branchFor(entry.collection)}>
+          <span class="recent__kind">{kinds[entry.collection]}</span>
+          <a href={hrefFor(entry)}>{entry.data.title}</a>
+          <p>{entry.data.summary}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

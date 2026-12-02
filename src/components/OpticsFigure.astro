@@ -1,0 +1,180 @@
+---
+import { defects, degrees, directorSegments, restingPolarizer } from '../lib/optics';
+
+// Static layers, rendered at build time: the director lines and defect cores (always shown) and,
+// in CSS, the texture still for readers without JavaScript.
+const width = 400;
+const height = 300;
+const columns = 24;
+const rows = 18;
+const half = (0.36 * width) / columns;
+const fixed = (value: number) => Number(value.toFixed(1));
+const director = directorSegments(columns, rows).map(({ u, v, theta }) => {
+  const dx = half * Math.cos(theta);
+  const dy = -half * Math.sin(theta);
+  return `M${fixed(u * width - dx)} ${fixed((1 - v) * height - dy)}l${fixed(2 * dx)} ${fixed(2 * dy)}`;
+}).join('');
+const resting = Math.round(restingPolarizer / degrees);
+---
+
+<labforge-optics class="figure figure--optics" style={`--polarizer: ${resting}deg`}>
+  <div class="figure__field" role="img" aria-label="Polarized-light texture of a nematic liquid crystal. Brushes join seven positive and seven negative half-strength defects.">
+    <div class="figure__still" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <svg class="figure__director" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      <path d={director} />
+      {defects.map(({ u, v, charge }) => (
+        <g class="figure__defect" transform={`translate(${fixed(u * width)} ${fixed((1 - v) * height)})`}>
+          <circle r="2.6" />
+          <text x="4.5" y="-4">{charge > 0 ? '+' : '−'}</text>
+        </g>
+      ))}
+    </svg>
+    <p class="figure__tag" aria-hidden="true">
+      <span class="figure__tag--light">Full-wave plate, simplified colours</span>
+      <span class="figure__tag--dark">Crossed polarizers</span>
+    </p>
+    <svg class="figure__polars" viewBox="-32 -32 64 64" aria-hidden="true">
+      <circle r="31" />
+      <g>
+        <path d="M-17 0H17M0 -17V17" />
+        <text x="23" y="0">P</text>
+        <text x="0" y="-23">A</text>
+      </g>
+    </svg>
+  </div>
+  <div class="figure__controls">
+    <div class="figure__angle" hidden>
+      <label for="polarizer-angle">Polarizer angle</label>
+      <input id="polarizer-angle" type="range" min="0" max="179" step="1" value={resting} aria-valuetext={`${resting} degrees`} />
+      <output for="polarizer-angle">{resting}°</output>
+    </div>
+    <button type="button" data-state="paused" hidden>
+      <span data-action>Play</span><span class="sr-only"> the polarized-light figure</span>
+    </button>
+  </div>
+</labforge-optics>
+
+<script>
+  import { currentTheme, fitCanvas, runFigure, type FigureController } from '../lib/figure-loop';
+  import { degrees, opticsPalettes, restingPolarizer, sampleField, shadeField, type FieldSamples } from '../lib/optics';
+
+  const entranceSeconds = 1.4;
+  const entranceTurn = 30 * degrees;
+  const turnRate = 6 * degrees;
+
+  class LabforgeOptics extends HTMLElement {
+    private controller?: FigureController;
+
+    connectedCallback() {
+      const host = this;
+      const field = this.querySelector<HTMLElement>('.figure__field');
+      const canvas = this.querySelector('canvas');
+      const button = this.querySelector('button');
+      const angle = this.querySelector<HTMLElement>('.figure__angle');
+      const slider = angle?.querySelector('input');
+      const output = angle?.querySelector('output');
+      const context = canvas?.getContext('2d');
+      const buffer = document.createElement('canvas');
+      const bufferContext = buffer.getContext('2d');
+      if (!field || !canvas || !button || !angle || !slider || !output || !context || !bufferContext) {
+        this.dataset.static = '';
+        return;
+      }
+      const plot = canvas;
+      const ink = context;
+      const scratch = bufferContext;
+      const range = slider;
+      const readout = output;
+
+      let alpha = restingPolarizer;
+      let reveal = 1;
+      let entrance = 1;
+      let hovering = false;
+      let samples: FieldSamples | undefined;
+      let image: ImageData | undefined;
+      let lastShown = -1;
+
+      function paint() {
+        const { width, height, ratio } = fitCanvas(plot);
+        // The texture is smooth, so shade a third of the device pixels and let the browser scale it up.
+        const columns = Math.min(320, Math.max(48, Math.round((width * ratio) / 3)));
+        const rows = Math.max(36, Math.round((columns * height) / width));
+        if (!samples || samples.columns !== columns || samples.rows !== rows) {
+          samples = sampleField(columns, rows);
+          buffer.width = columns;
+          buffer.height = rows;
+          image = scratch.createImageData(columns, rows);
+        }
+        shadeField(samples, alpha, opticsPalettes[currentTheme()], reveal, image!.data);
+        scratch.putImageData(image!, 0, 0);
+        ink.imageSmoothingEnabled = true;
+        ink.imageSmoothingQuality = 'high';
+        ink.drawImage(buffer, 0, 0, plot.width, plot.height);
+        host.style.setProperty('--polarizer', `${alpha / degrees}deg`);
+        const shown = Math.round(alpha / degrees) % 180;
+        if (shown === lastShown) return;
+        lastShown = shown;
+        range.value = String(shown);
+        range.setAttribute('aria-valuetext', `${shown} degrees`);
+        readout.textContent = `${shown}°`;
+      }
+
+      function step(seconds: number) {
+        if (entrance < 1) {
+          entrance = Math.min(1, entrance + seconds / entranceSeconds);
+          const eased = 1 - (1 - entrance) ** 3;
+          reveal = eased;
+          alpha = restingPolarizer + entranceTurn * (1 - eased);
+        } else if (!hovering) {
+          alpha = (alpha + turnRate * seconds) % Math.PI;
+        }
+      }
+
+      this.controller = runFigure({
+        name: 'optics',
+        canvas,
+        button,
+        step,
+        paint,
+        start(animate) {
+          host.dataset.running = '';
+          if (animate) {
+            entrance = 0;
+            reveal = 0;
+            alpha = restingPolarizer + entranceTurn;
+          }
+        },
+      });
+
+      angle.hidden = false;
+      const options = { signal: (this.abort = new AbortController()).signal };
+      range.addEventListener('input', () => {
+        alpha = Number(range.value) * degrees;
+        entrance = 1;
+        reveal = 1;
+        this.controller?.setPlaying(false, false);
+        paint();
+      }, options);
+      field.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'touch') return;
+        const bounds = field.getBoundingClientRect();
+        hovering = true;
+        entrance = 1;
+        reveal = 1;
+        alpha = Math.min(179.5, Math.max(0, (180 * (event.clientX - bounds.left)) / bounds.width)) * degrees;
+        paint();
+      }, options);
+      field.addEventListener('pointerleave', () => { hovering = false; }, options);
+    }
+
+    private abort?: AbortController;
+
+    disconnectedCallback() {
+      this.controller?.destroy();
+      this.abort?.abort();
+    }
+  }
+
+  if (!customElements.get('labforge-optics')) customElements.define('labforge-optics', LabforgeOptics);
+</script>

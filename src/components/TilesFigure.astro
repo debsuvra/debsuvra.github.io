@@ -1,0 +1,128 @@
+---
+import {
+  activeBands, stillTime, tileCount, tileFill, tileGrid, tileLayout, tilePalettes, tilePosition, tileState, waveReadout,
+} from '../lib/tiles';
+
+// Build-time still of the schedule, shown without JavaScript. Each shape carries both theme colours.
+const width = 400;
+const height = 300;
+const layout = tileLayout(width, height, width / 620);
+const fixed = (value: number) => Number(value.toFixed(2));
+const { rows: liveRows, columns: liveColumns } = activeBands(stillTime);
+const tiles = Array.from({ length: tileCount }, (_, tile) => {
+  const { row, column } = tilePosition(tile);
+  const state = tileState(tile, stillTime);
+  return {
+    x: fixed(layout.gridX + column * layout.tileWidth + layout.inset),
+    y: fixed(layout.gridY + row * layout.tileHeight + layout.inset),
+    style: `--light:${tileFill(state, tilePalettes.light)};--dark:${tileFill(state, tilePalettes.dark)}`,
+  };
+});
+const tileWidth = fixed(layout.tileWidth - 2 * layout.inset);
+const tileHeight = fixed(layout.tileHeight - 2 * layout.inset);
+const band = (live: boolean) => live
+  ? `--light:${tilePalettes.light.bandActive};--dark:${tilePalettes.dark.bandActive}`
+  : `--light:${tilePalettes.light.band};--dark:${tilePalettes.dark.band}`;
+---
+
+<labforge-tiles class="figure figure--tiles">
+  <div class="figure__field" role="img" aria-label={`Schematic of a tiled matrix multiply. ${tileCount} output tiles are computed in waves, each tile reading a band of rows from A and a band of columns from B.`}>
+    <svg class="figure__still" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      {Array.from({ length: tileGrid.rows }, (_, row) => (
+        <rect x={fixed(layout.pad)} y={fixed(layout.gridY + row * layout.tileHeight + layout.inset)} width={fixed(layout.strip)} height={tileHeight} style={band(liveRows.has(row))} />
+      ))}
+      {Array.from({ length: tileGrid.columns }, (_, column) => (
+        <rect x={fixed(layout.gridX + column * layout.tileWidth + layout.inset)} y={fixed(layout.top)} width={tileWidth} height={fixed(layout.strip)} style={band(liveColumns.has(column))} />
+      ))}
+      {tiles.map(({ x, y, style }) => <rect x={x} y={y} width={tileWidth} height={tileHeight} style={style} />)}
+    </svg>
+    <canvas aria-hidden="true"></canvas>
+    <p class="figure__tag" aria-hidden="true"><span>C = A × B in output tiles</span><span>Schematic</span></p>
+  </div>
+  <div class="figure__controls">
+    <p class="figure__readout">{waveReadout(stillTime)}</p>
+    <button type="button" data-state="paused" hidden>
+      <span data-action>Play</span><span class="sr-only"> the matrix-multiply figure</span>
+    </button>
+  </div>
+</labforge-tiles>
+
+<script>
+  import { currentTheme, fitCanvas, runFigure, type FigureController } from '../lib/figure-loop';
+  import {
+    activeBands, stillTime, tileCount, tileFill, tileGrid, tileLayout, tilePalettes, tilePosition, tileState, waveReadout,
+  } from '../lib/tiles';
+
+  class LabforgeTiles extends HTMLElement {
+    private controller?: FigureController;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas');
+      const button = this.querySelector('button');
+      const readout = this.querySelector('.figure__readout');
+      const context = canvas?.getContext('2d');
+      if (!canvas || !button || !readout || !context) {
+        this.dataset.static = '';
+        return;
+      }
+      const plot = canvas;
+      const ink = context;
+      let time = stillTime;
+
+      function paint() {
+        const { width, height, ratio } = fitCanvas(plot);
+        const palette = tilePalettes[currentTheme()];
+        const layout = tileLayout(width, height);
+        const { rows, columns } = activeBands(time);
+        ink.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ink.fillStyle = palette.ground;
+        ink.fillRect(0, 0, width, height);
+        const w = layout.tileWidth - 2 * layout.inset;
+        const h = layout.tileHeight - 2 * layout.inset;
+        for (let row = 0; row < tileGrid.rows; row++) {
+          ink.fillStyle = rows.has(row) ? palette.bandActive : palette.band;
+          ink.fillRect(layout.pad, layout.gridY + row * layout.tileHeight + layout.inset, layout.strip, h);
+        }
+        for (let column = 0; column < tileGrid.columns; column++) {
+          ink.fillStyle = columns.has(column) ? palette.bandActive : palette.band;
+          ink.fillRect(layout.gridX + column * layout.tileWidth + layout.inset, layout.top, w, layout.strip);
+        }
+        for (let tile = 0; tile < tileCount; tile++) {
+          const { row, column } = tilePosition(tile);
+          const state = tileState(tile, time);
+          const x = layout.gridX + column * layout.tileWidth + layout.inset;
+          const y = layout.gridY + row * layout.tileHeight + layout.inset;
+          ink.fillStyle = tileFill(state, palette);
+          ink.fillRect(x, y, w, h);
+          if (state.phase !== 'running') continue;
+          // The accumulation over the shared dimension, as a level rising through the tile.
+          ink.fillStyle = palette.runningEdge ? 'rgb(133 82 16 / 0.18)' : 'rgb(255 255 255 / 0.35)';
+          ink.fillRect(x, y + h * (1 - state.progress), w, h * state.progress);
+          if (palette.runningEdge) {
+            ink.strokeStyle = palette.runningEdge;
+            ink.lineWidth = 1.5;
+            ink.strokeRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5);
+          }
+        }
+        const text = waveReadout(time);
+        if (readout!.textContent !== text) readout!.textContent = text;
+      }
+
+      this.controller = runFigure({
+        name: 'tiles',
+        canvas,
+        button,
+        step(seconds) { time += seconds; },
+        paint,
+        start(animate) {
+          // The entrance is the first wave running on an empty grid.
+          if (animate) time = 0;
+        },
+      });
+    }
+
+    disconnectedCallback() { this.controller?.destroy(); }
+  }
+
+  if (!customElements.get('labforge-tiles')) customElements.define('labforge-tiles', LabforgeTiles);
+</script>

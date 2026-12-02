@@ -21,3 +21,7 @@ The approved first experiment is [Nematic defects and coarsening](phase-4-nemati
 ## Phase 6 increments
 
 - [Visual refresh and motion](phase-6-visual-refresh.md): requested by the owner on 2026-12-02. It refines the selected Two Instruments design without changing its structure.
+
+## Phase 7 increments
+
+- [Two ways of seeing](phase-7-two-ways-of-seeing.md): approved by the owner on 2026-12-02. It replaces the palette, typefaces, homepage figures and motion of the Two Instruments design and keeps its structure and routes.

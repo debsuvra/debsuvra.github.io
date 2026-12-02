@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { displacement, scheduleProgress, tasks } from '../../src/lib/figures';
+import { displacement, scheduleProgress, tasks } from '../../src/lib/concept-figures';
 import { isThemePreference } from '../../src/lib/theme';
 
 describe('standing wave model', () => {

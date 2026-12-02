@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { displacement, drawFigure, scheduleEnd, tasks, type FigureMode } from '../lib/figures';
+import { displacement, drawFigure, scheduleEnd, tasks, type FigureMode } from '../lib/concept-figures';
 
 const figureText = {
   waves: {

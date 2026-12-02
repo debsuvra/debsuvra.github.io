@@ -9,6 +9,8 @@ const required = [
   'index.html', '404.html', 'feed.xml', 'rss.xml', 'robots.txt',
   'sitemap-index.xml', 'search/index.html', 'pagefind/pagefind.js', 'social/lab-and-forge.png',
   'science/experiments/nematic-defects/index.html', 'engineering/projects/tensorflow-windows-gpu/index.html',
+  'figures/optics-plate.png', 'figures/optics-crossed.png',
+  'fonts/stix-two-text-OFL.txt', 'fonts/b612-OFL.txt',
 ];
 
 for (const file of required) assert((await stat(join(root, file))).isFile(), file);
@@ -34,6 +36,11 @@ for (const path of paths.filter((file) => file.endsWith('.html'))) {
 }
 for (const path of paths.filter((file) => file.endsWith('.css'))) {
   // Browsers reject a timeline inside the animation shorthand, so minification must leave it as a longhand.
-  assert.doesNotMatch(await readFile(join(root, path), 'utf8'), /animation:[^;{}]*\b(?:scroll|view)\(/, `${path}: animation-timeline folded into the shorthand`);
+  const css = await readFile(join(root, path), 'utf8');
+  assert.doesNotMatch(css, /animation:[^;{}]*\b(?:scroll|view)\(/, `${path}: animation-timeline folded into the shorthand`);
+  // Fonts and figure stills are referenced from CSS, which the HTML link check above doesn't see.
+  for (const [, target] of css.matchAll(/url\(["']?(\/[^"')]+)["']?\)/g)) {
+    assert(files.has(decodeURIComponent(target).slice(1)), `${path} -> ${target}`);
+  }
 }
 console.log('Release routes, internal links, search assets, metadata files, stylesheet and retirement checks passed.');

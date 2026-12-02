@@ -1,6 +1,6 @@
 .nematic {
-  --panel: #102622;
-  --panel-text: #d0e8de;
+  --panel: #000000;
+  --panel-text: #e4e7e2;
   border-block: 1px solid var(--theme-rule);
   padding-block: 1rem;
 }
@@ -13,6 +13,8 @@
 }
 .nematic__controls { margin-bottom: 1rem; }
 .nematic label { display: grid; gap: 0.25rem; color: var(--theme-muted); font-size: 0.9rem; }
+/* Controls and readouts use the interface face, like the homepage instruments. */
+.nematic :is(label, button, select, input, dt, .nematic__legend) { font-family: var(--font-sans); }
 .nematic :is(input, select, button) {
   min-height: 44px;
   max-width: 100%;
@@ -48,7 +50,7 @@
   grid-template-columns: repeat(16, minmax(0, 1fr));
   place-items: center;
 }
-.nematic__glyphs i { width: 70%; height: 1px; background: #a9ecd5; transform: rotate(var(--director-angle)); opacity: var(--director-alpha); }
+.nematic__glyphs i { width: 70%; height: 1px; background: #efe9da; transform: rotate(var(--director-angle)); opacity: var(--director-alpha); }
 .nematic__marker {
   position: absolute;
   top: 50%;
@@ -62,8 +64,8 @@
   background: var(--panel);
   font-weight: 700;
 }
-.nematic__marker--plus { left: 43.75%; color: #ffdbab; }
-.nematic__marker--minus { left: 56.25%; color: #9bd9ff; }
+.nematic__marker--plus { left: 43.75%; color: #edbb45; }
+.nematic__marker--minus { left: 56.25%; color: #8fb0ff; }
 .nematic figcaption, .nematic__static-note, .nematic__revision {
   margin-top: 0.55rem;
   color: var(--theme-muted);
