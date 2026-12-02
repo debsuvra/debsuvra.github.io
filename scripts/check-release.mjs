@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import { stripScriptBodies } from './strip-script-bodies.mjs';
 
 const root = resolve('dist');
 const origin = 'https://debsuvra.github.io';
@@ -23,7 +24,7 @@ for (const path of paths.filter((file) => file.endsWith('.html'))) {
   assert(!/polyfill\.io|mathjax@3|jekyllrb\.com|\/concepts\//i.test(html), path);
   const directory = dirname(path);
   const base = new URL(`/${directory === '.' ? '' : directory + '/'}`, site);
-  const markup = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1</script>');
+  const markup = stripScriptBodies(html);
   for (const [, double, single, bare] of markup.matchAll(/\b(?:href|src)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
     const href = double ?? single ?? bare;
     if (!href || href.startsWith('#')) continue;
