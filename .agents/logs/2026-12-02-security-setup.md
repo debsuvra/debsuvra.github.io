@@ -38,3 +38,9 @@ The scan ran on merge commit `900c2a4`. JavaScript/TypeScript had 201 rules and 
   - ETags must follow RFC 9110 and be at most 128 characters.
 
   `tests/unit/github-metadata.test.ts` covers these rules, and GitHub's live response for the flagship repository still passes. CodeQL treats the cache write as a source-to-file flow whatever the validation, so the alert is dismissed as "won't fix" after the change merges.
+
+## Stale Ruby configuration
+
+The old default setup had scanned the Jekyll Ruby code every week since December 2024: 126 analyses, all with 0 results. After Jekyll was retired on 2026-12-01, the last Ruby runs failed with "unsuccessful execution" because no Ruby code remained, and the Security tab showed that failure.
+
+On 2026-12-02 the owner deleted the `/language:ruby` configuration from the code scanning tool status page. GitHub then added one Ruby record at `10aab8e` with no error. It appears to mark the deletion. No Ruby code or Ruby alerts remain, and the CodeQL workflow scans only `actions` and `javascript-typescript`.
