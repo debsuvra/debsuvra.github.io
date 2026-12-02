@@ -26,13 +26,23 @@ const directory = join(process.cwd(), '.cache', 'github');
 const freshnessMs = 6 * 60 * 60 * 1000;
 const inflight = new Map<string, Promise<RepositoryMetadata | undefined>>();
 
-function validMetadata(value: Partial<RepositoryMetadata> | null, repository: string): value is RepositoryMetadata {
+// Network values are written to the build cache and shown on project pages, so accept only well-formed,
+// bounded values. Allowed: printable branch names without leading '-' or '/', without '..', '//' or a
+// trailing '/' or '.'; ISO-like timestamps; RFC 9110 entity tags.
+const branchPattern = /^(?![-/])(?!.*\.\.)(?!.*\/\/)[A-Za-z0-9._/-]{1,100}(?<![/.])$/;
+const timestampPattern = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z)?$/;
+const etagPattern = /^(?:W\/)?"[\x21\x23-\x7e]{0,128}"$/;
+
+const validTimestamp = (value: unknown) =>
+  typeof value === 'string' && timestampPattern.test(value) && Number.isFinite(Date.parse(value));
+
+export function validMetadata(value: Partial<RepositoryMetadata> | null, repository: string): value is RepositoryMetadata {
   return value !== null && value.repository === repository
-    && typeof value.defaultBranch === 'string' && value.defaultBranch.length > 0
+    && typeof value.defaultBranch === 'string' && branchPattern.test(value.defaultBranch)
     && typeof value.archived === 'boolean'
-    && typeof value.pushedAt === 'string' && Number.isFinite(Date.parse(value.pushedAt))
-    && typeof value.checkedAt === 'string' && Number.isFinite(Date.parse(value.checkedAt))
-    && (value.etag === undefined || typeof value.etag === 'string');
+    && validTimestamp(value.pushedAt)
+    && validTimestamp(value.checkedAt)
+    && (value.etag === undefined || (typeof value.etag === 'string' && etagPattern.test(value.etag)));
 }
 
 export function repositoryMetadata(repository: string): Promise<RepositoryMetadata | undefined> {
