@@ -44,7 +44,13 @@ for (const [name, engine, options] of profiles) {
     assert.equal((await page.goto(new URL('/2022/12/26/testing-mathjax.html', site).href))?.status(), 404);
     await page.getByRole('heading', { name: 'Page not found', exact: true }).waitFor();
     assert.deepEqual(errors, []);
-    console.log(`${name} (${browser.version()}): navigation, worker, reduced motion, search and 404 passed`);
+    const staticPage = await browser.newPage({ ...options, javaScriptEnabled: false });
+    assert.equal((await staticPage.goto(new URL(experiment, site).href))?.status(), 200);
+    const staticLab = staticPage.getByRole('region', { name: 'Interactive nematic experiment' });
+    await staticLab.getByRole('img', { name: /initial neutral pair/ }).waitFor();
+    await staticPage.locator('math').first().waitFor({ state: 'attached' });
+    assert.equal(await staticLab.getByRole('button', { name: 'Single step' }).count(), 0);
+    console.log(`${name} (${browser.version()}): navigation, worker, reduced motion, search, 404 and no-JavaScript fallback passed`);
   } finally {
     await browser.close();
   }

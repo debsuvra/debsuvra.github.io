@@ -81,12 +81,59 @@ test('reduced motion keeps single-step and labels available', async ({ page }) =
   await expect(lab.getByText('Positive (solid)')).toBeVisible();
 });
 
+test('single step after pause waits for the active batch', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Worker = class extends Worker {
+      private heldBatch = false;
+
+      override postMessage(message: { type: string; count?: number }) {
+        if (message.type === 'advance' && !this.heldBatch) {
+          this.heldBatch = true;
+          window.addEventListener('release-nematic-batch', () => super.postMessage(message), { once: true });
+          document.documentElement.dataset.heldNematicSteps = String(message.count);
+          return;
+        }
+        super.postMessage(message);
+      }
+    };
+  });
+  await page.goto(route);
+  const lab = page.getByRole('region', { name: 'Interactive nematic experiment' });
+  const steps = lab.getByTestId('nematic-steps');
+  await lab.scrollIntoViewIfNeeded();
+  await lab.getByRole('button', { name: 'Play', exact: true }).click();
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-held-nematic-steps', /^[1-9]\d*$/);
+  const heldSteps = Number(await root.getAttribute('data-held-nematic-steps'));
+  await lab.getByRole('button', { name: 'Pause', exact: true }).click();
+  await lab.getByRole('button', { name: 'Single step' }).click();
+  await expect(steps).toHaveText('0');
+  await page.evaluate(() => window.dispatchEvent(new Event('release-nematic-batch')));
+  await expect(steps).toHaveText(String(heldSteps + 1));
+});
+
+test('a rejected worker advance shows the static fallback', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Worker = class extends Worker {
+      override postMessage(message: { type: string }) {
+        super.postMessage(message.type === 'advance' ? { ...message, count: 0 } : message);
+      }
+    };
+  });
+  await page.goto(route);
+  const lab = page.getByRole('region', { name: 'Interactive nematic experiment' });
+  await lab.scrollIntoViewIfNeeded();
+  await lab.getByRole('button', { name: 'Single step' }).click();
+  await expect(lab.getByText(/simulation worker is unavailable/)).toBeVisible();
+  await expect(lab.getByRole('img', { name: /initial neutral pair/ })).toBeVisible();
+});
+
 test('missing Worker support keeps the static explanation', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(window, 'Worker', { value: undefined }); });
   await page.goto(route);
   const lab = page.getByRole('region', { name: 'Interactive nematic experiment' });
   await lab.scrollIntoViewIfNeeded();
-  await expect(lab.getByText(/could not start the simulation worker/)).toBeVisible();
+  await expect(lab.getByText(/simulation worker is unavailable/)).toBeVisible();
   await expect(lab.getByRole('img', { name: /initial neutral pair/ })).toBeVisible();
 });
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { defaultSettings, solverRevision, validSettings, type Settings } from '../../lib/nematic/model';
-import { maximumBatch, type Request, type Sample, type Snapshot } from '../../lib/nematic/protocol';
+import { maximumBatch, type Reply, type Request, type Sample, type Snapshot } from '../../lib/nematic/protocol';
 
 const storageKey = `labforge-nematic-${solverRevision}`;
 const displayInterval = 60;
@@ -10,6 +10,7 @@ export function useNematic() {
   const worker = useRef<Worker | null>(null);
   const generation = useRef(0);
   const inFlight = useRef(false);
+  const pendingStep = useRef(false);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [history, setHistory] = useState<Sample[]>([]);
@@ -25,6 +26,7 @@ export function useNematic() {
     setSettings(next);
     setPlaying(false);
     setHistory([]);
+    pendingStep.current = false;
     inFlight.current = true;
     const request: Request = { type: 'reset', run: ++generation.current, settings: next };
     worker.current.postMessage(request);
@@ -36,6 +38,12 @@ export function useNematic() {
     inFlight.current = true;
     const request: Request = { type: 'advance', run: generation.current, count };
     worker.current.postMessage(request);
+  }
+
+  function flushStep() {
+    if (!pendingStep.current || inFlight.current || document.hidden) return;
+    pendingStep.current = false;
+    sendSteps(1);
   }
 
   useEffect(() => {
@@ -52,14 +60,23 @@ export function useNematic() {
       instance.terminate();
       worker.current = null;
       inFlight.current = false;
+      pendingStep.current = false;
     }
-    instance.onerror = () => {
+    function fail() {
       dispose();
       setUnavailable(true);
       setPlaying(false);
+    }
+    instance.onerror = (error) => {
+      error.preventDefault();
+      fail();
     };
-    instance.onmessage = ({ data }: MessageEvent<Snapshot>) => {
+    instance.onmessage = ({ data }: MessageEvent<Reply>) => {
       if (data.run !== generation.current) return;
+      if ('error' in data) {
+        fail();
+        return;
+      }
       inFlight.current = false;
       setSnapshot(data);
       const { time, energyDensity, localOrder, globalOrder, positive, negative, unresolved } = data;
@@ -69,6 +86,7 @@ export function useNematic() {
         if (!last || time - last.time >= 0.5) return [...points.slice(-255), sample];
         return points;
       });
+      flushStep();
     };
 
     let initial: Settings = defaultSettings;
@@ -83,7 +101,10 @@ export function useNematic() {
       setReduced(preference.matches);
       if (preference.matches) setPlaying(false);
     }
-    function updateForeground() { setForeground(!document.hidden); }
+    function updateForeground() {
+      setForeground(!document.hidden);
+      flushStep();
+    }
     updatePreference();
     updateForeground();
     preference.addEventListener('change', updatePreference);
@@ -119,6 +140,9 @@ export function useNematic() {
 
   return {
     root, snapshot, history, settings, reset, playing, setPlaying, reduced, unavailable, speed, setSpeed,
-    step: () => sendSteps(1),
+    step: () => {
+      pendingStep.current = true;
+      flushStep();
+    },
   };
 }

@@ -26,3 +26,5 @@ export interface Snapshot extends Sample {
   imag: Float32Array<ArrayBuffer>;
   defects: Defect[];
 }
+
+export type Reply = Snapshot | { run: number; error: string };
