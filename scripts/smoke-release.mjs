@@ -20,7 +20,7 @@ for (const [name, engine, options] of profiles) {
 
     assert.equal((await page.goto(site.href))?.status(), 200);
     await page.getByRole('heading', { name: /How things work/ }).waitFor();
-    await page.getByRole('link', { name: 'Explore Science', exact: true }).click();
+    await page.locator('#science').getByRole('link', { name: 'Browse Science', exact: true }).click();
     await page.waitForURL(new URL('/science/', site).href);
     await page.getByRole('link', { name: 'Nematic Defects and Coarsening', exact: true }).click();
     await page.waitForURL(new URL(experiment, site).href);

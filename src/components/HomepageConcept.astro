@@ -1,9 +1,10 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Instrument from './Instrument';
-import TwoInstruments from './TwoInstruments.astro';
+import ConceptTwoInstruments from './ConceptTwoInstruments.astro';
 import { branches, concepts } from '../config/site';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/concept-two-instruments.css';
 import '../styles/concepts.css';
 
 export const getStaticPaths = (() => concepts.map((concept) => ({
@@ -21,7 +22,7 @@ const { concept } = Astro.props;
     ))}
   </nav>
 
-  {concept.id === 'two-instruments' && <TwoInstruments prototype />}
+  {concept.id === 'two-instruments' && <ConceptTwoInstruments />}
 
   {concept.id === 'field-notes' && (
     <div class="shell field-notes">

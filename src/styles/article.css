@@ -1,39 +1,23 @@
 .entry__crumb {
-  animation: rise var(--duration-slow) var(--ease-out) backwards;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem 0.7rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   color: var(--theme-muted);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
 }
 .entry__crumb a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
-.entry__header { position: relative; padding-bottom: calc(2.5rem + 2px); }
-.entry__header::after {
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--editorial-accent) 40%, color-mix(in oklab, var(--editorial-accent) 25%, transparent));
-  transform-origin: left;
-  animation: draw-rule 1.3s var(--ease-out) 0.25s backwards;
-  content: "";
-}
-.entry__header > * { animation: rise var(--duration-slow) var(--ease-out) backwards; }
-.entry__header > :nth-child(2) { animation-delay: 70ms; }
-.entry__header > :nth-child(3) { animation-delay: 140ms; }
-.entry__header > :nth-child(n + 4) { animation-delay: 210ms; }
-.entry__header .eyebrow { margin-bottom: 0.75rem; color: var(--editorial-accent); }
+.entry__header { padding-bottom: 2.25rem; border-bottom: 2px solid var(--editorial-accent); }
+.entry__header .eyebrow { margin-bottom: 0.6rem; color: var(--editorial-accent); }
 .entry__header h1 {
-  font: 400 clamp(3.3rem, 7.5vw, 7.5rem)/0.9 var(--font-display);
-  letter-spacing: -0.025em;
+  max-width: 22ch;
+  font: 500 clamp(2.5rem, 5.5vw, 4rem)/1.05 var(--font-display);
+  letter-spacing: -0.02em;
 }
-.engineering .entry__header h1 {
-  font: 600 clamp(2.55rem, 6.75vw, 6.5rem)/0.98 var(--font-sans);
-  letter-spacing: -0.06em;
-}
-.entry__summary { max-width: 48ch; font-size: clamp(1.05rem, 2vw, 1.45rem); color: var(--theme-muted); margin-top: 1.2rem; }
-.entry__dates, .entry__metadata { color: var(--theme-muted); font-size: 0.9rem; }
+.entry__summary { max-width: 44ch; margin-top: 1rem; color: var(--theme-muted); font-size: clamp(1.1875rem, 2vw, 1.375rem); line-height: 1.45; }
+.entry__dates, .entry__metadata { color: var(--theme-muted); font-family: var(--font-sans); font-size: 0.875rem; }
 .entry__dates { display: flex; flex-wrap: wrap; gap: 0.45rem 1.25rem; margin-top: 1rem; }
 .entry__repository {
   display: flex;
@@ -46,12 +30,12 @@
   padding-top: 0.7rem;
 }
 .entry__repository nav { display: flex; flex-wrap: wrap; gap: 0 1.35rem; }
-.entry__repository a { display: inline-flex; align-items: center; min-height: 44px; color: var(--editorial-accent); text-decoration: underline; font-weight: 600; }
+.entry__repository a { display: inline-flex; align-items: center; min-height: 44px; color: var(--editorial-accent); text-decoration: underline; }
+.entry__repository { font-family: var(--font-sans); font-size: 0.9375rem; }
 .entry__repository p { color: var(--theme-muted); }
 .entry__grid {
-  animation: rise var(--duration-slow) var(--ease-out) 260ms backwards;
   display: grid;
-  grid-template-columns: minmax(0, 18rem) minmax(0, 53rem);
+  grid-template-columns: minmax(0, 16rem) minmax(0, 53rem);
   gap: 2rem clamp(1.5rem, 5vw, 5rem);
   padding-top: 2.5rem;
 }
@@ -61,8 +45,10 @@
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  font-size: 0.92rem;
   color: var(--theme-muted);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  text-decoration: none;
   transition: color var(--duration-quick) ease;
 }
 .entry__outline a:hover, .entry__outline a[data-active] { color: var(--theme-text); }
@@ -74,7 +60,6 @@
     position: absolute;
     inset: 22% auto 22% -1px;
     width: 2px;
-    border-radius: 2px;
     background: var(--editorial-accent);
     transform: scaleY(0);
     transition: transform var(--duration-base) var(--ease-out);
@@ -83,12 +68,15 @@
   .entry__outline a[data-active]::before { transform: none; }
 }
 .entry__outline .eyebrow { margin-bottom: 0.55rem; }
-.article { min-width: 0; font-size: 1.06rem; line-height: 1.68; overflow-wrap: anywhere; grid-column: -2; }
+.article { min-width: 0; font-size: 1.125rem; line-height: 1.65; overflow-wrap: anywhere; grid-column: -2; }
 .article > * + *, .article section > * + * { margin-top: 1rem; }
-.article h2, .article h3 { color: var(--editorial-accent); font-weight: 620; line-height: 1.16; letter-spacing: -0.04em; }
-.article h2 { margin-top: 2.6rem; font-size: clamp(1.6rem, 3vw, 2.4rem); }
+/* Running text keeps a readable measure; experiments, tables and code can use the full column. */
+.article :is(p, li, h2, h3, blockquote) { max-width: var(--measure); }
+.article :is(td, th) p { max-width: none; }
+.article h2, .article h3 { color: var(--editorial-accent); font-family: var(--font-display); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.article h2 { margin-top: 2.5rem; font-size: clamp(1.5rem, 2.6vw, 1.875rem); }
 .article h2:first-child { margin-top: 0; }
-.article h3 { font-size: 1.35rem; }
+.article h3 { font-size: 1.3125rem; }
 .article a { color: var(--editorial-accent); text-decoration: underline; }
 .article ul, .article ol { padding-inline-start: 1.35em; }
 .article ul { list-style: disc; }
@@ -98,7 +86,7 @@
 .article pre { padding: 1rem; overflow: auto; border: 1px solid var(--theme-rule); }
 .article pre code { overflow-wrap: normal; }
 .article .table-frame, .article .math-display { overflow: auto; }
-.article table { width: 100%; border-collapse: collapse; font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+.article table { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums lining-nums; }
 .article th, .article td {
   padding: 0.55rem 0.75rem;
   text-align: start;
@@ -106,7 +94,7 @@
   border-bottom: 1px solid var(--theme-rule);
   min-width: 6rem;
 }
-.article th { font-weight: 650; background: var(--theme-active); }
+.article th { font-family: var(--font-sans); font-size: 0.875rem; font-weight: 700; background: var(--theme-active); }
 .article blockquote { border-left: 2px solid var(--editorial-accent); padding-left: 1rem; color: var(--theme-muted); }
 .article .katex-display { margin: 0.65em 0; }
 
@@ -131,7 +119,7 @@
 .scientific-figure figcaption {
   margin-top: 0.65rem;
   color: var(--theme-muted);
-  font-size: 0.94rem;
+  font-size: 1rem;
 }
 
 /* Reading progress along the top edge, driven by scroll position where supported. */
@@ -143,7 +131,7 @@
     inset: 0 0 auto;
     display: block;
     height: 3px;
-    background: linear-gradient(90deg, color-mix(in oklab, var(--editorial-accent) 45%, transparent), var(--editorial-accent));
+    background: var(--editorial-accent);
     transform-origin: left;
     pointer-events: none;
     animation: reading-progress linear both;

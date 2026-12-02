@@ -29,7 +29,7 @@ export function paintField({ context, width, height }: Surface, state: Snapshot)
   const stride = 3;
   const halfLength = step * stride * 0.41;
 
-  context.strokeStyle = '#a9ecd5';
+  context.strokeStyle = '#efe9da';
   context.lineWidth = 1.15;
   for (let j = 1; j < size; j += stride) {
     for (let i = 1; i < size; i += stride) {
@@ -60,10 +60,10 @@ export function paintField({ context, width, height }: Surface, state: Snapshot)
     const ys = y === 0 ? [centerY, centerY - side] : [centerY];
     for (const px of xs) {
       for (const py of ys) {
-        const ink = charge > 0 ? '#ffdbab' : '#9bd9ff';
+        const ink = charge > 0 ? '#edbb45' : '#8fb0ff';
         context.beginPath();
         context.ellipse(px, py, 7, 7, 0, 0, 2 * Math.PI);
-        context.fillStyle = '#102622';
+        context.fillStyle = '#000000';
         context.fill();
         context.strokeStyle = ink;
         context.stroke();
@@ -76,15 +76,15 @@ export function paintField({ context, width, height }: Surface, state: Snapshot)
 
 export const traces = {
   order: [
-    { key: 'localOrder', label: 'Mean local order', color: '#a9ecd5', dashed: false },
-    { key: 'globalOrder', label: 'Global alignment', color: '#ffdbab', dashed: true },
+    { key: 'localOrder', label: 'Mean local order', color: '#efe9da', dashed: false },
+    { key: 'globalOrder', label: 'Global alignment', color: '#edbb45', dashed: true },
   ],
   energy: [
-    { key: 'energyDensity', label: 'Free-energy density', color: '#a9ecd5', dashed: false },
+    { key: 'energyDensity', label: 'Free-energy density', color: '#efe9da', dashed: false },
   ],
   defects: [
-    { key: 'positive', label: 'Positive', color: '#ffdbab', dashed: false },
-    { key: 'negative', label: 'Negative', color: '#9bd9ff', dashed: true },
+    { key: 'positive', label: 'Positive', color: '#edbb45', dashed: false },
+    { key: 'negative', label: 'Negative', color: '#8fb0ff', dashed: true },
   ],
 } as const;
 export type PlotKind = keyof typeof traces;
@@ -101,8 +101,8 @@ export function paintHistory({ context, width, height }: Surface, history: reado
   const observedMax = Math.max(0, ...history.flatMap((sample) => series.map(({ key }) => sample[key])));
   const limit = kind === 'order' ? 1 : kind === 'energy' ? Math.max(0.002, observedMax) : Math.max(1, observedMax);
 
-  context.strokeStyle = '#36544b';
-  context.fillStyle = '#d0e8de';
+  context.strokeStyle = '#2c3230';
+  context.fillStyle = '#e4e7e2';
   context.font = '11px ui-monospace, monospace';
   context.textAlign = 'right';
   context.textBaseline = 'middle';

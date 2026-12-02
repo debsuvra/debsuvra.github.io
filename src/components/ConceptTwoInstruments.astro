@@ -1,0 +1,34 @@
+---
+// Phase 1 prototype of the Two Instruments concept, kept for the development-only concept routes.
+// The released homepage is TwoInstruments.astro.
+import Instrument from './Instrument';
+import '../styles/concept-two-instruments.css';
+---
+
+<div class="shell paired" data-two-instruments>
+  <div class="paired__glow" aria-hidden="true"></div>
+  <header class="paired__lead">
+    <p class="eyebrow">Open science &amp; open source</p>
+    <h1>
+      <span class="paired__line">How things work.</span>
+      <em class="paired__line paired__accent">How we build them.</em>
+    </h1>
+    <div class="paired__aside">
+      <p>A place to explore physical ideas through computation and share what it takes to build reliable software.</p>
+      <div class="branch-jumps">
+        <a class="pill science" href="#science">Explore Science</a>
+        <a class="pill engineering" href="#engineering">Explore Engineering</a>
+      </div>
+    </div>
+  </header>
+  <div class="paired__figures">
+    <section id="science" class="science">
+      <div class="paired__label"><h2>Science</h2><p>Computational experiments</p></div>
+      <Instrument initialMode="waves" client:visible />
+    </section>
+    <section id="engineering" class="engineering">
+      <div class="paired__label"><h2>Engineering</h2><p>Software in practice</p></div>
+      <Instrument initialMode="scheduler" client:visible />
+    </section>
+  </div>
+</div>
