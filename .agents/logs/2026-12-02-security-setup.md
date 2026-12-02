@@ -25,3 +25,16 @@
 ## Verification
 
 Recorded in the pull request.
+
+## First security-and-quality scan of `main`
+
+The scan ran on merge commit `900c2a4`. JavaScript/TypeScript had 201 rules and 2 results. GitHub Actions had 27 rules and 0 results. There were no maintainability or reliability findings. Secret scanning reported 0 alerts.
+
+- **#1 `js/bad-tag-filter`**: fixed by PR #46 and closed automatically.
+- **#2 `js/missing-origin-check`** (`src/workers/nematic.ts`): dismissed as a false positive, with the owner's approval. A dedicated Web Worker can only receive messages from the page that created it, and `event.origin` is always empty. The handler already validates the request type, run and batch bounds.
+- **#3 `js/http-to-file-access`** (`src/lib/github.ts`): the build caches public GitHub metadata, so writing network data to a file is intended. The cache path is fixed. The validation is now stricter:
+  - branch names may use only Git ref characters, up to 100 characters, with no `..`, `//`, leading `-` or `/`, or trailing `/` or `.`;
+  - timestamps must be in ISO format;
+  - ETags must follow RFC 9110 and be at most 128 characters.
+
+  `tests/unit/github-metadata.test.ts` covers these rules, and GitHub's live response for the flagship repository still passes. CodeQL treats the cache write as a source-to-file flow whatever the validation, so the alert is dismissed as "won't fix" after the change merges.
