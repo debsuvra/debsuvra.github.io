@@ -158,3 +158,21 @@ On 2026-12-02 the owner asked about CodeQL alert #1, "Bad HTML filtering regexp"
 The release check empties inline scripts before it scans for links. Its pattern accepted only the end tag `</script>`. Browsers also accept forms like `</script >`, so the check could strip real links between two scripts and miss broken ones. The input is the site's own build output, so the pattern couldn't be exploited. It was a correctness bug.
 
 The fix moves the pattern into `scripts/strip-script-bodies.mjs` and accepts end tags with whitespace or attributes. `tests/unit/release-check.test.ts` covers three variants of the end tag, and the old pattern fails all three. CodeQL runs the default security query suite. The broader security-and-quality suite is not enabled; enabling it would be a repository setting change.
+
+## Release
+
+On 2026-12-02 the owner published the site, running the manual "Publish Lab & Forge" workflow on `main` at `10aab8e`. The [run](https://github.com/debsuvra/debsuvra.github.io/actions/runs/46831037642) started at 07:14:29 UTC and succeeded at 07:15:24 UTC. Pages builds from GitHub Actions and reported `built`.
+
+The release contains this increment (PR #45) and three follow-ups: the release-check fix for CodeQL alert #1 (PR #46), the security policy and security-and-quality CodeQL workflow (PR #47), and the stricter GitHub metadata validation (PR #48). The follow-ups don't change the rendered pages; PR #48 only rejects malformed metadata. The Lighthouse results above were measured on the Phase 7 pages before the follow-ups.
+
+Production checks against https://debsuvra.github.io after the release:
+
+- **Smoke test.** `scripts/smoke-release.mjs` passed in Chromium 159 on desktop and mobile and in mobile WebKit 27.2. It covers navigation, the nematic worker, reduced motion, search, the 404 page and the no-JavaScript fallback. Local Firefox again could not create its profile.
+- **Full motion.** In WebKit on desktop and on an iPhone 14 profile, both figures animated, a theme change and two route transitions with back navigation worked, and there were no page errors or horizontal overflow.
+- **Direct requests.** These returned 200 with the expected content types:
+  - the home, Science, Engineering, experiment, project and Search pages;
+  - both feeds;
+  - both figure stills and both preloaded fonts;
+  - the favicon and the social preview.
+
+  A missing path returned the custom 404.
