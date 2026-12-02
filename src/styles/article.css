@@ -1,4 +1,5 @@
 .entry__crumb {
+  animation: rise var(--duration-slow) var(--ease-out) backwards;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -7,7 +8,21 @@
   color: var(--theme-muted);
 }
 .entry__crumb a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
-.entry__header { padding-bottom: 2.5rem; border-bottom: 2px solid var(--editorial-accent); }
+.entry__header { position: relative; padding-bottom: calc(2.5rem + 2px); }
+.entry__header::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--editorial-accent) 40%, color-mix(in oklab, var(--editorial-accent) 25%, transparent));
+  transform-origin: left;
+  animation: draw-rule 1.3s var(--ease-out) 0.25s backwards;
+  content: "";
+}
+.entry__header > * { animation: rise var(--duration-slow) var(--ease-out) backwards; }
+.entry__header > :nth-child(2) { animation-delay: 70ms; }
+.entry__header > :nth-child(3) { animation-delay: 140ms; }
+.entry__header > :nth-child(n + 4) { animation-delay: 210ms; }
 .entry__header .eyebrow { margin-bottom: 0.75rem; color: var(--editorial-accent); }
 .entry__header h1 {
   font: 400 clamp(3.3rem, 7.5vw, 7.5rem)/0.9 var(--font-display);
@@ -34,13 +49,39 @@
 .entry__repository a { display: inline-flex; align-items: center; min-height: 44px; color: var(--editorial-accent); text-decoration: underline; font-weight: 600; }
 .entry__repository p { color: var(--theme-muted); }
 .entry__grid {
+  animation: rise var(--duration-slow) var(--ease-out) 260ms backwards;
   display: grid;
   grid-template-columns: minmax(0, 18rem) minmax(0, 53rem);
   gap: 2rem clamp(1.5rem, 5vw, 5rem);
   padding-top: 2.5rem;
 }
-.entry__outline { align-self: start; position: sticky; top: 1.5rem; }
-.entry__outline a { display: inline-flex; align-items: center; min-height: 32px; font-size: 0.92rem; color: var(--theme-muted); }
+.entry__outline { align-self: start; position: sticky; top: calc(var(--header-offset) + 1.5rem); }
+.entry__outline a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 0.92rem;
+  color: var(--theme-muted);
+  transition: color var(--duration-quick) ease;
+}
+.entry__outline a:hover, .entry__outline a[data-active] { color: var(--theme-text); }
+@media (min-width: 841px) {
+  .entry__outline ul { border-left: 1px solid var(--theme-rule); }
+  .entry__outline a { padding-left: 0.9rem; }
+  /* Marker for the section currently in view (set by the outline script). */
+  .entry__outline a::before {
+    position: absolute;
+    inset: 22% auto 22% -1px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--editorial-accent);
+    transform: scaleY(0);
+    transition: transform var(--duration-base) var(--ease-out);
+    content: "";
+  }
+  .entry__outline a[data-active]::before { transform: none; }
+}
 .entry__outline .eyebrow { margin-bottom: 0.55rem; }
 .article { min-width: 0; font-size: 1.06rem; line-height: 1.68; overflow-wrap: anywhere; grid-column: -2; }
 .article > * + *, .article section > * + * { margin-top: 1rem; }
@@ -92,3 +133,22 @@
   color: var(--theme-muted);
   font-size: 0.94rem;
 }
+
+/* Reading progress along the top edge, driven by scroll position where supported. */
+.reading-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .reading-progress {
+    position: fixed;
+    z-index: 25;
+    inset: 0 0 auto;
+    display: block;
+    height: 3px;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--editorial-accent) 45%, transparent), var(--editorial-accent));
+    transform-origin: left;
+    pointer-events: none;
+    animation: reading-progress linear both;
+  }
+  /* Kept in its own rule: the minifier would otherwise fold the timeline into the shorthand, which browsers reject. */
+  html .reading-progress { animation-timeline: scroll(root block); }
+}
+@keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }

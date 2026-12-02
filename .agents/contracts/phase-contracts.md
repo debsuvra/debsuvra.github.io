@@ -17,3 +17,7 @@ Every phase starts from the agreed acceptance criteria. Record scope changes bef
 ## Phase 4 candidate and numerical contract
 
 The approved first experiment is [Nematic defects and coarsening](phase-4-nematic.md). The owner requested a nematic simulation in place of the oscillator candidate. The owner approved the new model and acceptance criteria before implementation.
+
+## Phase 6 increments
+
+- [Visual refresh and motion](phase-6-visual-refresh.md): requested by the owner on 2026-12-02. It refines the selected Two Instruments design without changing its structure.

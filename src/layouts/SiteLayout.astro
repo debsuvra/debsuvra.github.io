@@ -17,10 +17,22 @@ const pageTitle = title ? `${title} · ${site.name}` : site.name;
 const canonical = Astro.site && !prototype && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const image = Astro.site ? new URL('social/lab-and-forge.png', Astro.site) : undefined;
 const change = {
-  old: { name: 'page-fade-out', duration: '120ms' },
-  new: { name: `enter-${branch}`, duration: '220ms', easing: 'ease-out' },
+  old: { name: 'page-fade-out', duration: '140ms', easing: 'ease-in' },
+  new: { name: `enter-${branch}`, duration: '380ms', easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
 };
-const animation = branch ? { forwards: change, backwards: change } : fade({ duration: '150ms' });
+const animation = branch ? { forwards: change, backwards: change } : fade({ duration: '180ms' });
+type Current = 'page' | 'location' | undefined;
+const pageIf = (path: string): Current => (Astro.url.pathname === path ? 'page' : undefined);
+const navigation: { href: string; label: string; tone?: Branch; current: Current }[] = [
+  ...(Object.keys(branches) as Branch[]).map((id) => ({
+    href: prototype ? `#${id}` : `/${id}/`,
+    label: branches[id].name,
+    tone: id,
+    current: branch === id ? pageIf(`/${id}/`) ?? 'location' : undefined,
+  })),
+  { href: '/search/', label: 'Search', current: pageIf('/search/') },
+  { href: '/about/', label: 'About', current: pageIf('/about/') },
+];
 ---
 
 <!doctype html>
@@ -66,14 +78,12 @@ const animation = branch ? { forwards: change, backwards: change } : fade({ dura
           {site.name}
         </a>
         <nav aria-label="Primary" class="primary-nav">
-          {Object.entries(branches).map(([id, entry]) => (
-            <a href={prototype ? `#${id}` : `/${id}/`}
-              aria-current={branch === id ? Astro.url.pathname === `/${id}/` ? 'page' : 'location' : undefined}>
-              {entry.name}
+          {navigation.map(({ href, label, tone, current }) => (
+            <a href={href} class={tone} aria-current={current}>
+              {label}
+              {current && <span class="nav-indicator" aria-hidden="true" transition:name="nav-indicator" />}
             </a>
           ))}
-          <a href="/search/" aria-current={Astro.url.pathname === '/search/' ? 'page' : undefined}>Search</a>
-          <a href="/about/" aria-current={Astro.url.pathname === '/about/' ? 'page' : undefined}>About</a>
         </nav>
         <label class="theme-control" hidden>
           <span class="sr-only">Theme</span>
@@ -106,18 +116,46 @@ const animation = branch ? { forwards: change, backwards: change } : fade({ dura
         else document.documentElement.dataset.theme = preference;
       }
 
+      // Reveal the new theme as a circle growing from the control. Browsers without
+      // view transitions, and visitors who prefer reduced motion, get an instant change.
+      function revealTheme(origin: HTMLElement) {
+        const root = document.documentElement;
+        // Starting a view transition would skip an in-progress route transition (Astro marks it on <html>).
+        const routing = root.hasAttribute('data-astro-transition');
+        if (!('startViewTransition' in document) || routing || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          applyTheme();
+          return;
+        }
+        const bounds = origin.getBoundingClientRect();
+        const x = bounds.left + bounds.width / 2;
+        const y = bounds.top + bounds.height / 2;
+        const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        root.dataset.themeSwitch = '';
+        const transition = document.startViewTransition(applyTheme);
+        transition.ready.then(() => {
+          root.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: 560, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
+          );
+        }).catch(() => {});
+        transition.finished.catch(() => {}).finally(() => { delete root.dataset.themeSwitch; });
+      }
+
       document.addEventListener('change', (event) => {
         const selector = event.target;
         if (!(selector instanceof HTMLSelectElement) || selector.id !== 'site-theme') return;
         if (!isThemePreference(selector.value)) return;
         preference = selector.value;
-        applyTheme();
+        revealTheme(selector);
         try {
           localStorage.setItem('labforge-theme', preference);
         } catch {
           // The theme still applies during this visit when storage is unavailable.
         }
       });
+
+      // A route change skips any theme reveal in progress; let the route transition capture its named elements.
+      document.addEventListener('astro:before-preparation', () => { delete document.documentElement.dataset.themeSwitch; });
 
       document.addEventListener('astro:after-swap', () => {
         applyTheme();
