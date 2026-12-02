@@ -48,6 +48,7 @@ Claude proposed "Two ways of seeing" with a standalone preview. The owner approv
   - controls use B612.
   No solver, behaviour or layout changes.
 - **Concept routes** (development only). The Phase 1 Two Instruments prototype moved to `ConceptTwoInstruments.astro` with its stylesheet copied to `concept-two-instruments.css`. Its figure model moved to `src/lib/concept-figures.ts`. The prototypes now render in the new tokens.
+- **Favicon** (`public/favicon.png`). After the first review, the owner asked for a new favicon and the contract was amended. It is the "&" of Lab & Forge, in STIX Two Text 600, white on a `#a1306c` tile with a 12px radius, at 64 × 64. Candidates on magenta, black and glass tiles were compared at 16, 32 and 64 px on light and dark browser tab bars. Only the magenta tile stayed distinct on both.
 - **Social preview.** `public/social/lab-and-forge.png` was regenerated from the homepage at 1200 × 630, using the light theme with reduced motion and with the navigation and controls hidden.
 - **Checks.**
   - `scripts/check-release.mjs` now requires the figure stills and the font licences. It also checks that every `url()` in the built CSS resolves; a removed font file was confirmed to fail this check.
@@ -90,6 +91,23 @@ The smoke checks use reduced motion, so the full-motion path was also exercised 
 
 A Chromium probe recorded the entrance. In the dark theme, the mean pixel brightness of the Science field was 0, 30, 86, 208, 300 and 312 at 0, 150, 300, 600, 1000 and 1600 ms, while the polarizer angle turned from 50° to 21°. The pointer set 90° at the centre of the field and 45° at a quarter of its width.
 
+**Lighthouse.** Lighthouse 13.6.0 used the Phase 5 settings: the mobile form factor, simulated throttling, three runs per route and the median. It ran against the production preview build in Chrome for Testing 159.
+
+The first pass scored 100 everywhere except three routes. The project scored 99, the experiment 98 and Search 98. Each lost points to a layout shift when the web fonts finished loading: CLS was 0.065, 0.091 and 0.085.
+
+The layout now preloads the two main faces, `stix-two-text.woff2` and `b612.woff2`. The re-run results:
+
+| Route | Performance | Accessibility | Best practices | SEO | FCP and LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Home | 100 | 100 | 100 | 100 | 0.90 s | 0 ms | 0 |
+| Engineering | 100 | 100 | 100 | 100 | 0.90 s | 0 ms | 0 |
+| TensorFlow project | 100 | 100 | 100 | 100 | 0.90 s | 0 ms | 0 |
+| Science | 100 | 100 | 100 | 100 | 0.90 s | 0 ms | 0 |
+| Nematic experiment | 100 | 100 | 100 | 100 | 0.90 s | 0 ms | 0 |
+| Search | 99 | 100 | 100 | 100 | 0.75 s | 0 ms | 0.076 |
+
+The Search shift remained in two of three runs with no font attributed. It most likely comes from the search form, which stays hidden until JavaScript loads. Phase 5 recorded the same 99 with a CLS of 0.083. The search button now uses the preloaded regular weight, which made no measurable difference. The reports are in `artifacts/phase-7/lighthouse/`, `lighthouse-preload/` and `lighthouse-search/`, with medians in `artifacts/phase-7/*summary.tsv`.
+
 Contrast, WCAG ratio against the page background:
 
 | Token | Light | Dark |
@@ -115,17 +133,20 @@ All captures were inspected at 1440 × 1000 and on a Pixel 7. The Phase 6 homepa
 
 Local-only before and after captures of every page in desktop light, desktop dark and mobile are in `artifacts/phase-7/`.
 
+## Owner decisions after the first review
+
+- 2026-12-02: the owner confirmed that figures play by default when motion is allowed. This resolves the open question from the Phase 6 log.
+- 2026-12-02: the owner asked for a new favicon (see Changes).
+
 ## Remaining issues
 
-- **Lighthouse** was not re-run. The new fonts are STIX Two at 28 KB, with italic at 31 KB and Greek at 15 KB loaded only when used, plus B612 at 2 × 12 KB. They replace Geist and Instrument Serif at 72 KB in total. Run the Phase 5 Lighthouse protocol before the next publish.
+- **Search layout shift.** Search keeps a small layout shift (CLS 0.076). It comes from revealing the form after JavaScript loads and is unchanged since Phase 5. Reserving space for the form would remove it.
 - **Build notice.** Vite prints a note that `/figures/*.png` in CSS resolve at runtime. This is expected for public files, and the release check now confirms that they exist.
-- **Favicon.** It still uses the retired diamond symbol, which was out of scope. The owner should decide on a replacement.
 - **Simplified colours.** The full-wave-plate colours are a stylized three-colour approximation, and the figure label says so.
 - **Static figure.** The Science figure shows a fixed field. It does not evolve. The nematic experiment is where the solver runs.
-- **Autoplay.** The Phase 6 autoplay default still applies, and the owner's confirmation from Phase 6 is still pending.
 - **Manual accessibility checks.** Screen-reader and 200% zoom checks were not repeated manually. Roles, names and focus order are covered by the tests. The new slider has a programmatic label and spoken value text.
 - **Unused dependency.** The `motion` package is still unused. Removing it is a separate dependency change.
 
 ## Next approval
 
-The owner reviews the pull request and screenshots, then merges. Publishing to GitHub Pages remains a separate manual dispatch that requires owner approval, preceded by the Lighthouse protocol.
+The owner reviews the pull request and screenshots, then merges. Publishing to GitHub Pages remains a separate manual dispatch that requires owner approval. The Lighthouse protocol has been run on this revision.

@@ -40,13 +40,13 @@ Each branch figure shows its subject the way a practitioner would see it:
   - Labels use sentence case. Controls use a small, consistent radius.
 - **Nematic experiment.** Colour alignment only: the panel, director glyphs and defect markers. No solver, control, layout or behaviour changes.
 - **Metadata.** The social preview image and its alt text show the new figures.
+- **Favicon.** Added on 2026-12-02 at the owner's request after the first review. It is the "&" of Lab & Forge, set in STIX Two in white on a sensitive-tint magenta tile and kept as the existing 64 × 64 PNG.
 
 ## Out of scope
 
 - New npm dependencies.
 - Content changes to entries.
 - Changes to the nematic solver or experiment behaviour.
-- The favicon.
 - Pages settings, deployment, DNS and the personal sites.
 
 ## Numerical reference and tolerances (defined before implementation)
@@ -80,4 +80,4 @@ The Science figure model is pure TypeScript, tested in Node without a browser. T
 
 ## Approval gate
 
-The owner reviews the pull request and screenshots before merge. Merging to `main` doesn't publish. Publishing still requires a separate manual dispatch approved by the owner, preceded by the Phase 5 Lighthouse protocol, which now has to account for the new fonts.
+The owner reviews the pull request and screenshots before merge. Merging to `main` doesn't publish. Publishing still requires a separate manual dispatch approved by the owner, preceded by the Phase 5 Lighthouse protocol, which now has to account for the new fonts. That protocol was run during this increment; see the log.
