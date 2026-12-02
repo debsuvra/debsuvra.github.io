@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { collectionNames, repositoryPattern, slugPattern, type Collection } from './lib/content-model';
+import { solverRevision as nematicSolverRevision } from './lib/nematic/model';
 
 const text = z.string().trim().min(1);
 const slug = z.string().regex(slugPattern, 'Use lowercase kebab-case');
@@ -41,6 +42,9 @@ export const collections = {
       units: text,
       presets: z.array(slug).min(1),
       seedPolicy: text.optional(),
+    }).refine(({ demo, solverRevision }) => demo !== 'nematic-defects' || solverRevision === nematicSolverRevision, {
+      path: ['solverRevision'],
+      message: 'The nematic experiment revision must match the solver revision.',
     }),
   }),
   notebooks: defineCollection({

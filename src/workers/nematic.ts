@@ -2,7 +2,7 @@
 import { locateDefects } from '../lib/nematic/defects';
 import { displaySize, initialize } from '../lib/nematic/model';
 import { measure } from '../lib/nematic/observables';
-import { maximumBatch, type Request, type Snapshot } from '../lib/nematic/protocol';
+import { maximumBatch, type Reply, type Request, type Snapshot } from '../lib/nematic/protocol';
 import { NematicSolver } from '../lib/nematic/solver';
 
 const worker = self as DedicatedWorkerGlobalScope;
@@ -14,7 +14,10 @@ worker.onmessage = ({ data }: MessageEvent<Request>) => {
     solver = new NematicSolver(displaySize, initialize(displaySize, data.settings));
     run = data.run;
   } else {
-    if (!solver || data.run !== run || !Number.isInteger(data.count) || data.count < 1 || data.count > maximumBatch) return;
+    if (!solver || data.run !== run || !Number.isInteger(data.count) || data.count < 1 || data.count > maximumBatch) {
+      worker.postMessage({ run: data.run, error: 'Invalid nematic advance request' } satisfies Reply);
+      return;
+    }
     solver.step(data.count);
   }
 

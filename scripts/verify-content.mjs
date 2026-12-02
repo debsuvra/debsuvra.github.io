@@ -67,7 +67,8 @@ try {
   assert.match(feed, /tensorflow-windows-gpu/);
   assert.doesNotMatch(feed, new RegExp(privateMarker));
   const project = await readFile(join(tree, 'dist/engineering/projects/tensorflow-windows-gpu/index.html'), 'utf8');
-  assert.match(project, /r2\.22-win-cuda/);
+  assert.match(project, /<code>r2\.22-win-cuda<\/code>/, 'Render the offline snapshot branch');
+  assert.match(project, /GitHub repository metadata checked December 1, 2026\./, 'Render the offline snapshot date');
 
   const foundation = join(tree, 'src/content/foundations/template-check.mdx');
   const body = await readFile(foundation, 'utf8');

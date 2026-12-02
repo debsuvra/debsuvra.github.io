@@ -152,7 +152,7 @@ export default function NematicExperiment() {
           </div>
         ) : (
           <p className="nematic__static-note">
-            {unavailable ? 'The browser could not start the simulation worker. The schematic shows the initial defect pair.' : 'Initial condition for the defect-pair preset.'}
+            {unavailable ? 'The simulation worker is unavailable. The schematic shows the initial defect pair.' : 'Initial condition for the defect-pair preset.'}
           </p>
         )}
       </div>

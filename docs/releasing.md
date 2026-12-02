@@ -18,7 +18,7 @@ npm run test:e2e
 npm run preview
 ```
 
-In a second terminal, use `npm run test:smoke` against the preview. It checks navigation, Pagefind, Worker and reduced-motion behavior, and the custom 404 across Chromium, Firefox and WebKit. Pass a serving URL to `npm run test:smoke -- URL` to repeat the checks against a deployment. The static index is produced by the build. In development, Search can still link to all published entries.
+In a second terminal, use `npm run test:smoke` against the preview. It checks navigation, Pagefind, the nematic worker, reduced motion, the no-JavaScript nematic fallback, and the custom 404 across Chromium, Firefox and WebKit. Pass a serving URL to `npm run test:smoke -- URL` to repeat the checks against a deployment. The static index is produced by the build. In development, Search can still link to all published entries.
 
 The build retains `/feed.xml` for Atom and exposes RSS at `/rss.xml`. The robots file links to `/sitemap-index.xml`. Check that all new JS and font paths resolve and the retired post still returns an actual 404 after publishing.
 

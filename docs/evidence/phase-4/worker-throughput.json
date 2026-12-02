@@ -1,0 +1,12 @@
+{
+  "chromium": "159.0.8154.6",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "cpu": "Apple M3 Pro",
+  "scenario": "96 × 96 seeded disorder, 48-step warmup and 30 sequential batches of 48. Time includes observables, snapshot transfers, and message round trips. Canvas rendering is outside this measurement.",
+  "timedSteps": 1440,
+  "batchSize": 48,
+  "elapsedMs": 65.2000000178814,
+  "step": 1488,
+  "stepsPerSecond": 22086
+}
