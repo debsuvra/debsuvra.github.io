@@ -150,3 +150,11 @@ Local-only before and after captures of every page in desktop light, desktop dar
 ## Next approval
 
 The owner reviews the pull request and screenshots, then merges. Publishing to GitHub Pages remains a separate manual dispatch that requires owner approval. The Lighthouse protocol has been run on this revision.
+
+## Follow-up after merge
+
+On 2026-12-02 the owner asked about CodeQL alert #1, "Bad HTML filtering regexp" (`js/bad-tag-filter`, high). The alert dates from the Phase 5 release commit `c06027f`.
+
+The release check empties inline scripts before it scans for links. Its pattern accepted only the end tag `</script>`. Browsers also accept forms like `</script >`, so the check could strip real links between two scripts and miss broken ones. The input is the site's own build output, so the pattern couldn't be exploited. It was a correctness bug.
+
+The fix moves the pattern into `scripts/strip-script-bodies.mjs` and accepts end tags with whitespace or attributes. `tests/unit/release-check.test.ts` covers three variants of the end tag, and the old pattern fails all three. CodeQL runs the default security query suite. The broader security-and-quality suite is not enabled; enabling it would be a repository setting change.
