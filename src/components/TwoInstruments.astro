@@ -11,25 +11,35 @@ const { prototype = false } = Astro.props;
 ---
 
 <div class="shell paired" data-two-instruments>
-  <header class="paired__lead" data-entrance>
-    <p class="eyebrow">Open science &amp; open source</p>
-    <h1>How things work.<br /><em>How we build them.</em></h1>
-    <div class="paired__aside">
+  <div class="paired__glow" aria-hidden="true"></div>
+  <header class="paired__lead">
+    <p class="eyebrow rise">Open science &amp; open source</p>
+    <h1>
+      <span class="paired__line rise" style="--rise-order: 1">How things work.</span>
+      <em class="paired__line paired__accent rise" style="--rise-order: 2">How we build them.</em>
+    </h1>
+    <div class="paired__aside rise" style="--rise-order: 4">
       <p>A place to explore physical ideas through computation and share what it takes to build reliable software.</p>
       <div class="branch-jumps">
-        <a href={prototype ? '#science' : '/science/'}>Explore Science</a>
-        <a href={prototype ? '#engineering' : '/engineering/'}>Explore Engineering</a>
+        <a class="pill science" href={prototype ? '#science' : '/science/'}>
+          Explore Science
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h9M8.5 4l4 4-4 4" /></svg>
+        </a>
+        <a class="pill engineering" href={prototype ? '#engineering' : '/engineering/'}>
+          Explore Engineering
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h9M8.5 4l4 4-4 4" /></svg>
+        </a>
       </div>
     </div>
   </header>
   <div class="paired__figures">
-    <section id="science" class="science" data-entrance>
+    <section id="science" class="science rise" style="--rise-order: 5">
       <div class="paired__label">
         <h2>Science</h2><p>Computational experiments</p>
       </div>
       {prototype ? <Instrument initialMode="waves" client:visible /> : <HomeInstrument mode="waves" />}
     </section>
-    <section id="engineering" class="engineering" data-entrance>
+    <section id="engineering" class="engineering rise" style="--rise-order: 6">
       <div class="paired__label">
         <h2>Engineering</h2><p>Software in practice</p>
       </div>
@@ -37,24 +47,3 @@ const { prototype = false } = Astro.props;
     </section>
   </div>
 </div>
-
-<script>
-  import { animate } from 'motion/mini';
-
-  let animations: ReturnType<typeof animate>[] = [];
-  document.addEventListener('astro:page-load', () => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const panels = document.querySelectorAll<HTMLElement>('[data-two-instruments] [data-entrance]');
-    animations = Array.from(panels, (panel, index) =>
-      animate(panel, { opacity: [0.82, 1], transform: ['translateY(7px)', 'translateY(0)'] }, {
-        duration: 0.24,
-        delay: index * 0.035,
-        ease: 'easeOut',
-      })
-    );
-  });
-  document.addEventListener('astro:before-swap', () => {
-    for (const animation of animations) animation.stop();
-    animations = [];
-  });
-</script>

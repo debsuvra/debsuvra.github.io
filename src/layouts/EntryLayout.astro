@@ -31,6 +31,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('en', { dateStyle:
 
 <SiteLayout title={data.title} description={data.summary} branch={branch}>
   <article class:list={['shell', 'editorial', 'entry', branch]}>
+    <div class="reading-progress" aria-hidden="true"></div>
     <nav aria-label="Breadcrumb" class="entry__crumb">
       <a href={`/${branch}/`}>{branches[branch].name}</a>
       <span aria-hidden="true">/</span>
@@ -93,3 +94,62 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('en', { dateStyle:
     </div>
   </article>
 </SiteLayout>
+
+<script>
+  // Mark the outline link for the last section heading above the upper third of the viewport.
+  let stopOutline: (() => void) | undefined;
+
+  document.addEventListener('astro:page-load', () => {
+    stopOutline?.();
+    stopOutline = undefined;
+    const links = new Map(Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('.entry__outline a[href^="#"]'),
+      (link) => [decodeURIComponent(link.hash.slice(1)), link] as const,
+    ));
+    const headings = [...links.keys()].flatMap((id) => document.getElementById(id) ?? []);
+    if (!headings.length) return;
+    let frame = 0;
+    // A clicked outline link stays marked until the reader scrolls away, even when
+    // the page is too short to bring its heading up to the reading line.
+    let pinned: { id: string; y?: number } | undefined;
+    function update() {
+      frame = 0;
+      if (pinned) {
+        pinned.y ??= scrollY;
+        if (Math.abs(scrollY - pinned.y) > 8) pinned = undefined;
+      }
+      const line = innerHeight * 0.3;
+      let current = pinned?.id;
+      if (!current) {
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top > line) break;
+          current = heading.id;
+        }
+      }
+      for (const [id, link] of links) {
+        if (id === current) link.dataset.active = '';
+        else delete link.dataset.active;
+      }
+    }
+    function schedule() { frame ||= requestAnimationFrame(update); }
+    for (const [id, link] of links) {
+      link.addEventListener('click', () => {
+        pinned = { id };
+        schedule();
+      });
+    }
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule, { passive: true });
+    update();
+    stopOutline = () => {
+      cancelAnimationFrame(frame);
+      removeEventListener('scroll', schedule);
+      removeEventListener('resize', schedule);
+    };
+  });
+
+  document.addEventListener('astro:before-swap', () => {
+    stopOutline?.();
+    stopOutline = undefined;
+  });
+</script>

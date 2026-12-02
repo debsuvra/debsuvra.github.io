@@ -32,4 +32,8 @@ for (const path of paths.filter((file) => file.endsWith('.html'))) {
       target === '' || files.has(target + 'index.html'), `${path} -> ${href}`);
   }
 }
-console.log('Release routes, internal links, search assets, metadata files and retirement checks passed.');
+for (const path of paths.filter((file) => file.endsWith('.css'))) {
+  // Browsers reject a timeline inside the animation shorthand, so minification must leave it as a longhand.
+  assert.doesNotMatch(await readFile(join(root, path), 'utf8'), /animation:[^;{}]*\b(?:scroll|view)\(/, `${path}: animation-timeline folded into the shorthand`);
+}
+console.log('Release routes, internal links, search assets, metadata files, stylesheet and retirement checks passed.');

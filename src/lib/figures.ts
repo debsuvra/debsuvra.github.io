@@ -103,7 +103,7 @@ function drawSchedule(context: CanvasRenderingContext2D, width: number, height: 
     context.strokeRect(x, y, size, barHeight);
 
     context.fillStyle = fraction >= 0.64 ? '#261405' : '#ffe5ce';
-    context.font = '12px monospace';
+    context.font = '500 12px ui-monospace, Menlo, Consolas, monospace';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillText(task.id, x + size / 2, y + barHeight / 2);

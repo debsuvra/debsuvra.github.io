@@ -32,6 +32,7 @@ const polygon = `polygon(${[
             }}>{id}</span>
           ))}
       </div>
+      <span class="instrument__scan" aria-hidden="true"></span>
       <div class="instrument__axes" aria-hidden="true">
         <span>{waves ? 'FIXED END' : 'START'}</span>
         <span>{waves ? 'POSITION ALONG STRING' : 'ELAPSED TIME'}</span>
@@ -42,7 +43,8 @@ const polygon = `polygon(${[
       <span>{waves
         ? 'Two harmonics on a string with fixed ends. Fainter traces show earlier phases.'
         : 'Five tasks across two workers. A task starts after all its dependencies finish.'}</span>
-      <button type="button" hidden>
+      <button type="button" data-state="paused" hidden>
+        <span class="instrument__icon" aria-hidden="true"></span>
         <span data-action>Play motion</span><span class="sr-only"> for {label.toLowerCase()}</span>
       </button>
     </figcaption>
@@ -70,13 +72,28 @@ const polygon = `polygon(${[
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const events = new AbortController();
       const options = { signal: events.signal };
+      // Figures play by default when motion is allowed. A pause lasts for the browser session.
+      const pausedKey = `labforge-figure-paused-${mode}`;
+      const element = this;
       let time = mode === 'waves' ? 0.2 : 4.7;
       let previous = 0;
       let frame = 0;
       let width = 0;
       let height = 0;
       let visible = false;
-      let playing = false;
+      let playing = !motion.matches && !rememberedPause();
+
+      function rememberedPause() {
+        try { return sessionStorage.getItem(pausedKey) === '1'; } catch { return false; }
+      }
+      function rememberPause() {
+        try {
+          if (playing) sessionStorage.removeItem(pausedKey);
+          else sessionStorage.setItem(pausedKey, '1');
+        } catch {
+          // The pause still applies to this page when storage is unavailable.
+        }
+      }
 
       function paint() { drawFigure(ink, width, height, mode, time); }
       function fit() {
@@ -104,6 +121,7 @@ const polygon = `polygon(${[
       function updateMotion() {
         if (motion.matches) playing = false;
         button!.hidden = !visible || motion.matches;
+        button!.dataset.state = playing ? 'playing' : 'paused';
         action!.textContent = playing ? 'Pause motion' : 'Play motion';
         sync();
       }
@@ -112,6 +130,7 @@ const polygon = `polygon(${[
         visible = entry.isIntersecting;
         if (visible) {
           fit();
+          if (!still.hidden && !motion.matches) element.dataset.revealed = '';
           still.hidden = true;
           updateMotion();
         } else {
@@ -123,6 +142,7 @@ const polygon = `polygon(${[
       resize.observe(plot);
       button.addEventListener('click', () => {
         playing = !playing;
+        rememberPause();
         updateMotion();
       }, options);
       motion.addEventListener('change', updateMotion, options);
@@ -131,6 +151,7 @@ const polygon = `polygon(${[
         if (event.pointerType !== 'mouse' || motion.matches) return;
         const bounds = screen.getBoundingClientRect();
         screen.style.setProperty('--probe-position', `${100 * (event.clientX - bounds.left) / bounds.width}%`);
+        screen.style.setProperty('--probe-y', `${100 * (event.clientY - bounds.top) / bounds.height}%`);
         screen.dataset.probing = '';
       }, options);
       screen.addEventListener('pointerleave', () => { delete screen.dataset.probing; }, options);

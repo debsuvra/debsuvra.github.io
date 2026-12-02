@@ -90,12 +90,30 @@ const entries = await getPublishedEntries();
 </script>
 
 <style>
-  form { padding-top: 1.75rem; }
+  form { padding-top: 1.75rem; animation: rise var(--duration-slow) var(--ease-out) 150ms backwards; }
   form label { display: block; font-weight: 550; margin-bottom: 0.55rem; }
-  form div { display: flex; gap: 0.7rem; max-width: 42rem; }
-  input, button { min-height: 44px; padding: 0.35rem 0.7rem; border: 1px solid var(--theme-rule); }
-  input { flex: 1; min-width: 0; }
-  button { font-weight: 650; cursor: pointer; background: var(--theme-active); }
+  form div { display: flex; gap: 0.6rem; max-width: 42rem; }
+  input, button { min-height: 48px; border: 1px solid var(--theme-rule); border-radius: 999px; }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.35rem 1.15rem;
+    background: color-mix(in oklab, var(--theme-active) 55%, var(--theme-bg));
+    transition: border-color var(--duration-quick) ease, box-shadow var(--duration-base) var(--ease-out);
+  }
+  input:focus { border-color: var(--theme-science); box-shadow: 0 0 0 4px color-mix(in oklab, var(--theme-science) 18%, transparent); outline: none; }
+  input:focus-visible { outline: 2px solid var(--theme-science); outline-offset: 3px; }
+  button {
+    padding: 0.35rem 1.3rem;
+    border-color: var(--theme-text);
+    background: var(--theme-text);
+    color: var(--theme-bg);
+    font-weight: 650;
+    cursor: pointer;
+    transition: transform var(--duration-base) var(--ease-spring), opacity var(--duration-quick) ease;
+  }
+  button:hover { opacity: 0.88; }
+  button:active { transform: scale(0.96); }
   .search__status { margin-top: 0.8rem; color: var(--theme-muted); }
   .search__results :global(li) { padding-block: 0.7rem; border-bottom: 1px solid var(--theme-rule); }
   .search__results :global(a) { font-weight: 650; text-decoration: underline; }
